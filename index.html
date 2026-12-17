@@ -1,0 +1,3035 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="โปรแกรมสอบเทียบความปลอดภัยทางไฟฟ้าเครื่องมือแพทย์เฉพาะทาง (IEC 60601-1 / Fluke ESA712) พร้อมใบรายงาน 2 หน้า A4 สไตล์โมเดิร์น — BWM" />
+  <title>BWM — รายงานการทดสอบความปลอดภัยทางไฟฟ้า (IEC 60601-1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #dbe3ec;
+      --border-strong: #94a3b8;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-light: #64748b;
+      --brand: #0f172a;
+      --brand-accent: #1e3a5f;
+      --brand-soft: #eef2f7;
+      --pass: #15803d;
+      --pass-bg: #dcfce7;
+      --pass-border: #86efac;
+      --fail: #b91c1c;
+      --fail-bg: #fee2e2;
+      --fail-border: #fca5a5;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --warn-border: #fcd34d;
+      --na: #475569;
+      --na-bg: #e2e8f0;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ======================== SCREEN APP UI ======================== */
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text p {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-soft); border-color: var(--border-strong); }
+    .icon-btn.danger { color: var(--fail); }
+
+    /* Mode Switcher */
+    .mode-bar { padding: 12px 14px 4px; }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Stepper Bar — Symmetrical 3x3 Grid (9 steps, zero cutoff on all screens) */
+    .stepper-wrap { padding: 10px 14px 4px; }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s;
+    }
+    @media (max-width: 420px) {
+      .step-pill { font-size: 11.5px; padding: 6.5px 4px; gap: 4px; }
+    }
+    .step-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .step-dot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .step-dot.pass { background: #22c55e; }
+    .step-dot.fail { background: #ef4444; }
+    .step-dot.na { background: #94a3b8; }
+    .step-dot.done { background: #38bdf8; }
+
+    /* Main Content */
+    .content {
+      padding: 10px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 12px 15px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sec-num {
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.25;
+    }
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--ink-light);
+      font-weight: 500;
+    }
+    .card-body {
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sub-divider {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+      margin-top: 2px;
+    }
+
+    .tip-box {
+      background: #f0f6ff;
+      border: 1px solid #c7dcfa;
+      border-left: 4px solid #1e3a5f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #1e3a5f;
+      line-height: 1.5;
+    }
+    .tip-box strong { color: #0f172a; }
+    .tip-box.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      border-left-color: var(--warn);
+      color: #78350f;
+    }
+    .tip-box.na-banner {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      border-left-color: #64748b;
+      color: #334155;
+    }
+
+    .help-toggle {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .help-toggle.open { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .field-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-light);
+      margin-left: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 480px) {
+      .grid-2.stack-xs { grid-template-columns: 1fr; }
+      .grid-3.stack-xs { grid-template-columns: 1fr; }
+    }
+
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .choice-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 8px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s;
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .choice-card:hover { border-color: var(--ink); background: #f8fafc; }
+    .choice-card.selected {
+      border-color: var(--ink);
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14);
+    }
+    .choice-card .sym-svg { width: 34px; height: 34px; color: var(--ink); }
+    .choice-card .c-title { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+    .choice-card .c-sub { font-size: 11px; color: var(--ink-muted); line-height: 1.25; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .opt-pill {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .opt-pill.selected {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .toggle-row.active {
+      background: var(--brand-soft);
+      border-color: var(--ink);
+    }
+    .toggle-row-text strong { display: block; font-size: 13.5px; color: var(--ink); }
+    .toggle-row-text span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+    .toggle-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #94a3b8;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .toggle-row.active .toggle-box { background: var(--ink); border-color: var(--ink); }
+
+    .ap-box {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ap-head { display: flex; align-items: center; gap: 8px; }
+    .ap-badge {
+      background: var(--ink);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .ap-types { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ap-type-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink);
+    }
+    .ap-type-btn.selected { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ap-type-btn svg { width: 17px; height: 17px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.pass { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass-border); }
+    .badge.fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-border); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge.na { background: var(--na-bg); color: var(--na); border: 1px solid #cbd5e1; }
+    .badge.pending { background: #f1f5f9; color: #64748b; border: 1px dashed #cbd5e1; }
+
+    .meas-row {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .meas-row.is-na { background: #f8fafc; opacity: 0.72; }
+    .meas-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .meas-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .meas-limit { font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
+
+    .input-unit-wrap { position: relative; display: flex; align-items: center; }
+    .input-unit-wrap input { padding-right: 48px; }
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-light);
+      pointer-events: none;
+    }
+
+    .wizard-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 2px; }
+    .nav-btn {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .nav-btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .summary-list { display: flex; flex-direction: column; gap: 7px; }
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Sticky Bottom Print Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .bottom-bar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .print-btn {
+      border-radius: 11px;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s;
+    }
+    .print-btn:active { transform: scale(0.98); }
+    .print-btn.secondary { background: #fff; color: var(--ink); border: 1.8px solid var(--ink); }
+    .print-btn.primary { background: var(--ink); color: #fff; border: 1.8px solid var(--ink); }
+
+    /* Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      flex-direction: column;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-bar {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-tabs { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .modal-tab {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .modal-tab.active { background: #fff; color: #0f172a; border-color: #fff; }
+    .modal-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.2); margin: 0 3px; }
+    .modal-close {
+      border: none;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-stage {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 10px 28px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .preview-scale-box {
+      transform-origin: top center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.5);
+      background: #fff;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       STANDALONE ELECTRICAL SAFETY A4 EXECUTIVE CERTIFICATE (2 SPACIOUS PAGES)
+       ========================================================================= */
+    #printRoot { display: none; }
+
+    .a4-sheet {
+      --doc-accent: #0f172a;
+      --doc-th-bg: #1e293b;
+      --doc-th-text: #ffffff;
+      --doc-badge-bg: #0f172a;
+      --doc-badge-text: #ffffff;
+      --doc-pill-bg: #0f172a;
+      --doc-pill-text: #ffffff;
+      --doc-card-head: #f1f5f9;
+      --doc-card-border: #cbd5e1;
+      --doc-line: #e2e8f0;
+      --doc-ink: #0f172a;
+      --doc-muted: #64748b;
+
+      width: 210mm;
+      height: 297mm;
+      padding: 8mm 10.5mm 7mm 10.5mm;
+      background: #ffffff;
+      color: var(--doc-ink);
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 8.4pt;
+      line-height: 1.32;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .a4-sheet.theme-minimal {
+      --doc-accent: #334155;
+      --doc-th-bg: #f1f5f9;
+      --doc-th-text: #0f172a;
+      --doc-badge-bg: #f8fafc;
+      --doc-badge-text: #0f172a;
+      --doc-pill-bg: #e2e8f0;
+      --doc-pill-text: #0f172a;
+      --doc-card-head: #f8fafc;
+    }
+
+    .doc-top-bar {
+      height: 3.5px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--doc-accent);
+      margin-bottom: 6.5px;
+      flex-shrink: 0;
+    }
+
+    .doc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 11px;
+      padding-bottom: 6.5px;
+      border-bottom: 1.25pt solid #1e293b;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+    .doc-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      filter: grayscale(100%) contrast(1.2);
+      flex-shrink: 0;
+    }
+    .doc-title-wrap { flex: 1; min-width: 0; }
+    .doc-title-th {
+      font-size: 14pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .doc-title-en {
+      font-size: 7pt;
+      font-weight: 600;
+      color: #475569;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .doc-addr {
+      font-size: 6.8pt;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .doc-badge {
+      background: var(--doc-badge-bg);
+      color: var(--doc-badge-text);
+      border: 1pt solid #0f172a;
+      border-radius: 7px;
+      padding: 5px 11px;
+      text-align: right;
+      flex-shrink: 0;
+      min-width: 112px;
+    }
+    .doc-badge .b-top {
+      display: block;
+      font-size: 6.3pt;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      opacity: 0.78;
+      text-transform: uppercase;
+    }
+    .doc-badge .b-main {
+      display: block;
+      font-size: 8.6pt;
+      font-weight: 700;
+      margin-top: 1px;
+      line-height: 1.15;
+    }
+
+    /* Modern Rounded Checkboxes */
+    .m-chk-list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px 12px;
+    }
+    .m-chk-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      white-space: nowrap;
+      font-size: 8pt;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .m-chk-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 11px;
+      height: 11px;
+      border: 1.1pt solid #475569;
+      border-radius: 2.8px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .m-chk-box.on { background: #0f172a; border-color: #0f172a; }
+    .m-chk-box svg { width: 8px; height: 8px; display: block; }
+
+    /* Architectural Rounded Card */
+    .ecard {
+      border: 0.8pt solid var(--doc-card-border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #ffffff;
+      margin-bottom: 6.5px;
+      flex-shrink: 0;
+    }
+    .ecard-head {
+      background: var(--doc-card-head);
+      border-bottom: 0.7pt solid var(--doc-line);
+      padding: 3.5px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ecard-head-left { display: flex; align-items: center; gap: 6.5px; }
+    .ecard-pill {
+      background: var(--doc-pill-bg);
+      color: var(--doc-pill-text);
+      font-size: 7.2pt;
+      font-weight: 700;
+      padding: 1px 6.5px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .ecard-title { font-size: 8.5pt; font-weight: 700; color: #0f172a; }
+    .ecard-en {
+      font-size: 6.8pt;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Meta Strip & Writing Baselines */
+    .meta-card {
+      background: #f8fafc;
+      border: 0.8pt solid var(--doc-card-border);
+      border-radius: 7px;
+      padding: 5px 11px 6px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 6.5px;
+      flex-shrink: 0;
+    }
+    .write-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      min-height: 5.8mm;
+    }
+    .write-lbl {
+      font-size: 7.9pt;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+      padding-bottom: 1px;
+    }
+    .write-val {
+      flex: 1;
+      border-bottom: 0.75pt solid #94a3b8;
+      min-height: 4.8mm;
+      padding: 0 3px 1px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .two-col-pad {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 5px 11px 7px;
+    }
+    .col-left { padding-right: 12px; display: flex; flex-direction: column; gap: 3px; }
+    .col-right { padding-left: 12px; border-left: 0.7pt solid var(--doc-line); display: flex; flex-direction: column; gap: 3px; }
+    .single-pad { padding: 5px 11px 7px; display: flex; flex-direction: column; gap: 3px; }
+    .env-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Sleek Modern Tables (Spacious 2-Page Electrical Rhythm!) */
+    .etable {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .etable thead th {
+      background: var(--doc-th-bg);
+      color: var(--doc-th-text);
+      font-weight: 600;
+      font-size: 7.6pt;
+      padding: 4px 5px;
+      text-align: center;
+      border-right: 0.5pt solid rgba(255,255,255,0.16);
+      letter-spacing: 0.02em;
+    }
+    .a4-sheet.theme-minimal .etable thead th {
+      border-right: 0.5pt solid #cbd5e1;
+      border-bottom: 0.8pt solid #94a3b8;
+    }
+    .etable thead th:last-child { border-right: none; }
+
+    .etable tbody td {
+      border-bottom: 0.55pt solid #e2e8f0;
+      border-right: 0.55pt solid #e2e8f0;
+      padding: 2.5px 6px;
+      vertical-align: middle;
+      color: #0f172a;
+      height: 6.1mm;
+      font-size: 8pt;
+    }
+    .etable tbody td:last-child { border-right: none; }
+    .etable tbody tr:last-child td { border-bottom: none; }
+
+    .etable .c-center { text-align: center; }
+    .etable .c-lbl { font-weight: 600; color: #1e293b; background: #fafbfc; }
+    .etable .c-muted { color: #64748b; font-size: 7.6pt; }
+    .etable .c-fill { font-weight: 700; color: #0f172a; font-size: 8.5pt; }
+    .etable .c-na { color: #64748b; font-style: italic; font-weight: 500; font-size: 7.7pt; }
+
+    .strip-bar {
+      background: #f8fafc;
+      border-bottom: 0.65pt solid var(--doc-line);
+      padding: 4px 9px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 7.9pt;
+    }
+    .strip-lbl { font-weight: 700; color: #334155; white-space: nowrap; min-width: 84px; }
+
+    .note-bar {
+      background: #f8fafc;
+      border-top: 0.6pt solid var(--doc-line);
+      padding: 3.5px 9px;
+      font-size: 7pt;
+      color: #475569;
+      line-height: 1.35;
+    }
+
+    /* Executive 3 Signature Cards (Spacious on Page 2) */
+    .sig-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .sig-card {
+      border: 0.8pt solid var(--doc-card-border);
+      border-radius: 7px;
+      background: #ffffff;
+      padding: 6px 10px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 24mm;
+      text-align: center;
+    }
+    .sig-card-top {
+      font-size: 6.7pt;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #64748b;
+      text-align: left;
+    }
+    .sig-line {
+      border-bottom: 0.75pt solid #64748b;
+      height: 10mm;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 2px;
+      font-weight: 700;
+      font-size: 8.4pt;
+      color: #0f172a;
+    }
+    .sig-role { font-size: 7.7pt; font-weight: 700; color: #1e293b; margin-top: 3px; }
+    .sig-date { font-size: 7.3pt; color: #64748b; margin-top: 1px; }
+
+    /* Minimalist Document Footer */
+    .doc-footer {
+      margin-top: auto;
+      padding-top: 5px;
+      border-top: 0.65pt solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.2pt;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .doc-footer strong { color: #334155; }
+
+    /* ======================== PRINT MEDIA RULES ======================== */
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+      .app-shell, .bottom-bar, .modal-backdrop { display: none !important; }
+      #printRoot { display: block !important; }
+      #sheet-p1 {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      #sheet-p2 {
+        display: flex !important;
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== MOBILE / DESKTOP APP UI ==================== -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <img class="brand-logo" src="data:image/png;base64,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" alt="BWM Logo" />
+        <div class="brand-text">
+          <h1>BWM สอบเทียบไฟฟ้า</h1>
+          <p>Electrical Safety • IEC 60601-1</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btnPreview">👁️ ดูใบ A4</button>
+        <button type="button" class="icon-btn danger" id="btnReset">ล้างค่า</button>
+      </div>
+    </header>
+
+    <div class="mode-bar">
+      <div class="segmented" role="tablist" aria-label="เลือกโหมดกรอกข้อมูล">
+        <button type="button" class="seg-btn active" id="modeWizard">🧭 ทีละขั้น (มือใหม่)</button>
+        <button type="button" class="seg-btn" id="modeQuick">⚡ กรอกเร็ว (หน้าเดียว)</button>
+      </div>
+    </div>
+
+    <div class="stepper-wrap" id="stepperWrap">
+      <div class="stepper" id="stepper"></div>
+    </div>
+
+    <main class="content" id="appContent"></main>
+  </div>
+
+  <!-- Sticky 2-Button Print Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button type="button" class="print-btn secondary" id="btnPrintBlank">🖨️ ใบเปล่า (2 หน้า)</button>
+      <button type="button" class="print-btn primary" id="btnPrintFilled">🖨️ พิมพ์รายงาน (2 หน้า)</button>
+    </div>
+  </div>
+
+  <!-- Live A4 Preview Modal -->
+  <div class="modal-backdrop" id="previewModal" aria-hidden="true">
+    <div class="modal-bar">
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-ptab="p1">หน้า 1 (ข้อมูล + ข้อ 03–06)</button>
+        <button type="button" class="modal-tab" data-ptab="p2">หน้า 2 (ข้อ 07–10 + ลายเซ็น)</button>
+        <span class="modal-divider"></span>
+        <button type="button" class="modal-tab active" data-pfill="filled">ค่าที่กรอก</button>
+        <button type="button" class="modal-tab" data-pfill="blank">ใบเปล่า</button>
+        <span class="modal-divider"></span>
+        <button type="button" class="modal-tab active" data-theme="modern">โมเดิร์น</button>
+        <button type="button" class="modal-tab" data-theme="minimal">ประหยัดหมึก</button>
+      </div>
+      <button type="button" class="modal-close" id="btnClosePreview">ปิด ✕</button>
+    </div>
+    <div class="modal-stage" id="previewStage">
+      <div class="preview-scale-box" id="previewContainer"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINT ROOT (2 SPACIOUS A4 SHEETS) ==================== -->
+  <div id="printRoot">
+    <section class="a4-sheet" id="sheet-p1"></section>
+    <section class="a4-sheet" id="sheet-p2"></section>
+  </div>
+
+  <script>
+    const LOGO_DATA_URI = "data:image/png;base64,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";
+    const WHITE_TICK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+    const SVG = {
+      classI: `<svg class="sym-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="16"/><line x1="20" y1="8" x2="20" y2="21"/><line x1="11" y1="21" x2="29" y2="21"/><line x1="14" y1="25.5" x2="26" y2="25.5"/><line x1="17.5" y1="30" x2="22.5" y2="30"/></svg>`,
+      classII: `<svg class="sym-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="6" width="28" height="28" rx="1.5"/><rect x="13" y="13" width="14" height="14" rx="1"/></svg>`,
+      classIP: `<svg class="sym-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="12" y="9" width="16" height="25" rx="2"/><rect x="16" y="5" width="8" height="4" rx="1"/><line x1="17" y1="18" x2="23" y2="18"/><line x1="20" y1="15" x2="20" y2="21"/><line x1="17" y1="27" x2="23" y2="27"/></svg>`,
+      typeB: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="7" r="2.7"/><line x1="14" y1="10" x2="14" y2="18.5"/><line x1="8" y1="13" x2="20" y2="13"/><line x1="14" y1="18.5" x2="10" y2="24"/><line x1="14" y1="18.5" x2="18" y2="24"/></svg>`,
+      typeBF: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="22" height="22" rx="1.5"/><circle cx="14" cy="8.5" r="2.2"/><line x1="14" y1="11" x2="14" y2="17.5"/><line x1="9.5" y1="13.5" x2="18.5" y2="13.5"/><line x1="14" y1="17.5" x2="10.8" y2="22"/><line x1="14" y1="17.5" x2="17.2" y2="22"/></svg>`,
+      typeCF: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="22" height="22" rx="1.5"/><path d="M14 20.5s-6.2-3.9-6.2-8.1a3.4 3.4 0 0 1 6.2-1.9 3.4 3.4 0 0 1 6.2 1.9c0 4.2-6.2 8.1-6.2 8.1z" fill="currentColor"/></svg>`,
+      defib: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="12" height="16" rx="1.2"/><path d="M4.5 9.5L2 14l2.5 4.5"/><path d="M23.5 9.5L26 14l-2.5 4.5"/><path d="M15 10l-3 4.5h3.5L13 19"/></svg>`
+    };
+
+    // ==================== APPLICATION STATE ====================
+    function createEmptyState() {
+      return {
+        mode: 'wizard',
+        step: 0,
+        openHelps: {},
+
+        // 01 & 02 General, Instrument & Customer Info (from IMG_8396)
+        calDate: '',
+        operator: '',
+        jobNo: '',
+        instName: '',
+        instBrand: '',
+        instModel: '',
+        serialNo: '',
+        tagNo: '',
+        jobType: '',     // 'PM' | 'ก่อนซ่อม' | 'หลังซ่อม'
+        tempC: '',
+        humidityRH: '',
+        custName: '',
+        custDept: '',
+        custContact: '',
+
+        // 03 Classification
+        protClass: '',
+        noAp: false,
+        mainsType: '',
+        useMso: false,
+        aps: [
+          { name: '', type: '', defib: false },
+          { name: '', type: '', defib: false },
+          { name: '', type: '', defib: false }
+        ],
+        analyzerName: 'Fluke ESA712',
+        analyzerSn: '',
+        analyzerDue: '',
+
+        // 04 Mains Voltage
+        vLN: '',
+        vLE: '',
+        vNE: '',
+        mainsStatus: '',
+        mainsManual: false,
+
+        // 05 Power / Current
+        ratedA: '',
+        measA: '',
+
+        // 06 Protective Earth
+        peLimit: '',
+        peCurrent: '',
+        peMeas: '',
+
+        // 07 Insulation
+        insVoltage: '',
+        insMainsPE: '',
+        insMainsNE: '',
+        insApPE: '',
+        insApNE: '',
+        insMainsAp: '',
+        insMainsApLimit: '',
+
+        // 08 Leakage Current (µA)
+        lkEarthNC: '',
+        lkEarthSFC: '',
+        lkTouchNC: '',
+        lkTouchSFC: '',
+        lkAp: [
+          { nc: '', sfc: '' },
+          { nc: '', sfc: '' },
+          { nc: '', sfc: '' }
+        ],
+
+        // 09 MAP (µA)
+        mapLevel: '',
+        mapAp: ['', '', ''],
+
+        // 10 Summary
+        overall: '',
+        tagDoNotUse: false,
+        remarks: '',
+        testedBy: '',
+        testedDate: '',
+        checkedBy: '',
+        checkedDate: '',
+        approvedBy: '',
+        approvedDate: ''
+      };
+    }
+
+    let state = createEmptyState();
+    let activePreviewPage = 'p1';     // 'p1' | 'p2'
+    let activePreviewFill = 'filled'; // 'filled' | 'blank'
+    let docTheme = 'modern';          // 'modern' | 'minimal'
+
+    // ==================== HELPERS & CALCULATIONS ====================
+    function num(v) {
+      if (v === '' || v === null || v === undefined) return null;
+      const n = parseFloat(String(v).replace(/,/g, '').trim());
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDateTH(iso, fallback = '____ / ____ / ____') {
+      if (!iso) return fallback;
+      const parts = iso.split('-');
+      if (parts.length !== 3) return esc(iso);
+      return `${parts[2]} / ${parts[1]} / ${parts[0]}`;
+    }
+
+    function isNoEarthClass() {
+      return state.protClass === 'Class II' || state.protClass === 'IP';
+    }
+
+    function hasGeneralInfo() {
+      return !!(state.instName || state.serialNo || state.custName || state.jobNo || state.calDate);
+    }
+
+    function detectMainsStatus() {
+      const ln = num(state.vLN);
+      const le = num(state.vLE);
+      const ne = num(state.vNE);
+      if (ln === null || le === null || ne === null) return '';
+      if (ln >= 190 && ln <= 265) {
+        if (le >= 190 && ne <= 15) return 'Normal Mains';
+        if (le <= 15 && ne >= 190) return 'Reversed Mains';
+        return 'No Ground';
+      }
+      return 'No Ground';
+    }
+
+    function evalPower() {
+      const r = num(state.ratedA);
+      const m = num(state.measA);
+      const limit = r !== null ? +(r * 1.1).toFixed(2) : null;
+      if (limit === null || m === null) return { status: 'pending', limit };
+      return { status: m <= limit ? 'pass' : 'fail', limit };
+    }
+
+    function evalPE() {
+      if (isNoEarthClass() || state.peLimit === 'NA') return { status: 'na', limit: null };
+      const lim = num(state.peLimit);
+      const m = num(state.peMeas);
+      if (lim === null || m === null) return { status: 'pending', limit: lim };
+      return { status: m <= lim ? 'pass' : 'fail', limit: lim };
+    }
+
+    function suggestedMainsApInsLimit() {
+      if (state.noAp) return '';
+      const activeTypes = state.aps.map(a => a.type).filter(Boolean);
+      if (activeTypes.some(t => t === 'BF' || t === 'CF')) return '70';
+      if (activeTypes.includes('B')) return state.protClass === 'Class II' ? '7' : '2';
+      return '';
+    }
+
+    function evalInsRow(val, limitVal, isRowNa) {
+      if (state.insVoltage === 'NA' || isRowNa) return 'na';
+      const m = num(val);
+      const lim = num(limitVal);
+      if (m === null || lim === null) return 'pending';
+      return m >= lim ? 'pass' : 'fail';
+    }
+
+    function evalInsAll() {
+      if (state.insVoltage === 'NA') return 'na';
+      const rows = [
+        evalInsRow(state.insMainsPE, 2, isNoEarthClass()),
+        evalInsRow(state.insMainsNE, 7, false),
+        evalInsRow(state.insApPE, 70, state.noAp || isNoEarthClass()),
+        evalInsRow(state.insApNE, 70, state.noAp),
+        evalInsRow(state.insMainsAp, state.insMainsApLimit || suggestedMainsApInsLimit(), state.noAp)
+      ];
+      if (rows.includes('fail')) return 'fail';
+      if (rows.some(r => r === 'pass') && !rows.includes('pending')) return 'pass';
+      if (rows.every(r => r === 'na')) return 'na';
+      return 'pending';
+    }
+
+    function evalLeakPair(ncVal, sfcVal, limNC, limSFC, isRowNa) {
+      if (isRowNa) return 'na';
+      const nc = num(ncVal);
+      const sfc = num(sfcVal);
+      if (nc === null && sfc === null) return 'pending';
+      if ((nc !== null && nc > limNC) || (sfc !== null && sfc > limSFC)) return 'fail';
+      if (nc !== null && sfc !== null) return 'pass';
+      return 'pending';
+    }
+
+    function getApLeakLimits(ap) {
+      if (state.noAp || !ap.type) return null;
+      if (ap.type === 'CF') return { nc: 10, sfc: 50 };
+      return { nc: 100, sfc: 500 };
+    }
+
+    function evalLeakAll() {
+      const statuses = [
+        evalLeakPair(state.lkEarthNC, state.lkEarthSFC, 5000, 10000, isNoEarthClass()),
+        evalLeakPair(state.lkTouchNC, state.lkTouchSFC, 100, 500, false)
+      ];
+      state.aps.forEach((ap, idx) => {
+        const lim = getApLeakLimits(ap);
+        if (!lim) statuses.push('na');
+        else statuses.push(evalLeakPair(state.lkAp[idx].nc, state.lkAp[idx].sfc, lim.nc, lim.sfc, false));
+      });
+      if (statuses.includes('fail')) return 'fail';
+      if (statuses.some(s => s === 'pass') && !statuses.includes('pending')) return 'pass';
+      return 'pending';
+    }
+
+    function getApMapInfo(idx) {
+      const ap = state.aps[idx];
+      if (state.noAp) return { applicable: false, reason: 'N/A (ไม่มี AP)', limit: null };
+      if (!ap.type) return { applicable: false, reason: 'N/A', limit: null };
+      if (ap.type === 'B') return { applicable: false, reason: 'N/A (Type B)', limit: null };
+      if (ap.type === 'BF') return { applicable: true, reason: '', limit: 5000 };
+      if (ap.type === 'CF') return { applicable: true, reason: '', limit: 50 };
+      return { applicable: false, reason: 'N/A', limit: null };
+    }
+
+    function evalMapRow(idx) {
+      const info = getApMapInfo(idx);
+      if (!info.applicable) return 'na';
+      const v = num(state.mapAp[idx]);
+      if (v === null) return 'pending';
+      return v <= info.limit ? 'pass' : 'fail';
+    }
+
+    function evalMapAll() {
+      const statuses = [0, 1, 2].map(evalMapRow);
+      if (statuses.every(s => s === 'na')) return 'na';
+      if (statuses.includes('fail')) return 'fail';
+      if (statuses.some(s => s === 'pass') && !statuses.includes('pending')) return 'pass';
+      return 'pending';
+    }
+
+    function evalOverallSuggestion() {
+      const parts = [
+        state.mainsStatus === 'Normal Mains' ? 'pass' : (state.mainsStatus ? 'fail' : 'pending'),
+        evalPower().status,
+        evalPE().status,
+        evalInsAll(),
+        evalLeakAll(),
+        evalMapAll()
+      ];
+      if (parts.includes('fail')) return 'FAIL';
+      if (parts.some(p => p === 'pass') && !parts.includes('pending')) return 'PASS';
+      return '';
+    }
+
+    function statusBadgeHtml(st, customText) {
+      const map = {
+        pass: ['pass', '✓ PASS'],
+        fail: ['fail', '✕ FAIL'],
+        na: ['na', 'N/A'],
+        warn: ['warn', '⚠ ตรวจสอบ'],
+        pending: ['pending', 'รอกรอกค่า']
+      };
+      const [cls, txt] = map[st] || map.pending;
+      return `<span class="badge ${cls}">${esc(customText || txt)}</span>`;
+    }
+
+    // ==================== 9 SYMMETRICAL WIZARD STEPS (3x3) ====================
+    const STEPS = [
+      { id: '01', short: '1 ข้อมูลงาน', dot: () => hasGeneralInfo() ? 'done' : '' },
+      { id: '03', short: '2 จำแนกเครื่อง', dot: () => state.protClass ? 'done' : '' },
+      { id: '04', short: '3 ไฟบ้าน', dot: () => state.mainsStatus === 'Normal Mains' ? 'pass' : (state.mainsStatus ? 'fail' : '') },
+      { id: '05', short: '4 กระแสไฟ', dot: () => { const s = evalPower().status; return s === 'pending' ? '' : s; } },
+      { id: '06', short: '5 สายดิน', dot: () => { const s = evalPE().status; return s === 'pending' ? '' : s; } },
+      { id: '07', short: '6 ฉนวน', dot: () => { const s = evalInsAll(); return s === 'pending' ? '' : s; } },
+      { id: '08', short: '7 ไฟรั่ว', dot: () => { const s = evalLeakAll(); return s === 'pending' ? '' : s; } },
+      { id: '09', short: '8 MAP', dot: () => { const s = evalMapAll(); return s === 'pending' ? '' : s; } },
+      { id: '10', short: '9 สรุปผล', dot: () => state.overall === 'PASS' ? 'pass' : (state.overall === 'FAIL' ? 'fail' : '') }
+    ];
+
+    function tipBlock(key, html, extraClass = '') {
+      const show = state.mode === 'wizard' || !!state.openHelps[key];
+      if (!show) return '';
+      return `<div class="tip-box ${extraClass}">${html}</div>`;
+    }
+
+    function helpBtn(key) {
+      if (state.mode === 'wizard') return '';
+      const isOpen = !!state.openHelps[key];
+      return `<button type="button" class="help-toggle ${isOpen ? 'open' : ''}" data-help="${key}" title="วิธีทดสอบ">?</button>`;
+    }
+
+    // Step 1: General + Instrument (01) + Customer (02)
+    function renderSecGeneral() {
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">01–02</span>
+              <div>
+                <h2 class="card-title">ข้อมูลเครื่องมือ &amp; ข้อมูลลูกค้า</h2>
+                <div class="card-sub">กรอกได้ครบทุกช่อง (หรือเว้นว่างไว้เขียนด้วยปากกาหลังพิมพ์)</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-3 stack-xs">
+              <div>
+                <label class="field-label">วันที่สอบเทียบ</label>
+                <input type="date" value="${esc(state.calDate)}" data-field="calDate" />
+              </div>
+              <div>
+                <label class="field-label">ผู้ดำเนินการ</label>
+                <input type="text" placeholder="ชื่อผู้ทดสอบ" value="${esc(state.operator)}" data-field="operator" />
+              </div>
+              <div>
+                <label class="field-label">Job No.</label>
+                <input type="text" placeholder="เลขที่งาน" value="${esc(state.jobNo)}" data-field="jobNo" />
+              </div>
+            </div>
+
+            <div class="sub-divider">01 ข้อมูลเครื่องมือ (Instrument Information)</div>
+            <div class="grid-2 stack-xs">
+              <div>
+                <label class="field-label">ชื่อเครื่อง</label>
+                <input type="text" placeholder="เช่น Patient Monitor, Defibrillator" value="${esc(state.instName)}" data-field="instName" />
+              </div>
+              <div>
+                <label class="field-label">Serial No.</label>
+                <input type="text" placeholder="หมายเลขเครื่อง (S/N)" value="${esc(state.serialNo)}" data-field="serialNo" />
+              </div>
+              <div>
+                <label class="field-label">ยี่ห้อ</label>
+                <input type="text" placeholder="เช่น Comen, Mindray, Philips" value="${esc(state.instBrand)}" data-field="instBrand" />
+              </div>
+              <div>
+                <label class="field-label">Tag No.</label>
+                <input type="text" placeholder="รหัสครุภัณฑ์ / Tag" value="${esc(state.tagNo)}" data-field="tagNo" />
+              </div>
+              <div>
+                <label class="field-label">รุ่น (Model)</label>
+                <input type="text" placeholder="รุ่นเครื่อง" value="${esc(state.instModel)}" data-field="instModel" />
+              </div>
+              <div>
+                <label class="field-label">ลักษณะงาน</label>
+                <div class="pill-group">
+                  <button type="button" class="opt-pill ${state.jobType === 'PM' ? 'selected' : ''}" data-set="jobType" data-val="PM">PM</button>
+                  <button type="button" class="opt-pill ${state.jobType === 'ก่อนซ่อม' ? 'selected' : ''}" data-set="jobType" data-val="ก่อนซ่อม">ก่อนซ่อม</button>
+                  <button type="button" class="opt-pill ${state.jobType === 'หลังซ่อม' ? 'selected' : ''}" data-set="jobType" data-val="หลังซ่อม">หลังซ่อม</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label class="field-label">อุณหภูมิ (°C)</label>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="เช่น 25.0" value="${esc(state.tempC)}" data-field="tempC" />
+                  <span class="input-unit">°C</span>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">ความชื้น (%RH)</label>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="เช่น 55" value="${esc(state.humidityRH)}" data-field="humidityRH" />
+                  <span class="input-unit">%RH</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-divider">02 ข้อมูลลูกค้า (Customer Information)</div>
+            <div>
+              <label class="field-label">โรงพยาบาล / บริษัท</label>
+              <input type="text" placeholder="ชื่อโรงพยาบาล หรือ บริษัทลูกค้า" value="${esc(state.custName)}" data-field="custName" />
+            </div>
+            <div class="grid-2 stack-xs">
+              <div>
+                <label class="field-label">หน่วยงาน</label>
+                <input type="text" placeholder="เช่น ICU, ER, ห้องผ่าตัด" value="${esc(state.custDept)}" data-field="custDept" />
+              </div>
+              <div>
+                <label class="field-label">ผู้ติดต่อ / โทร</label>
+                <input type="text" placeholder="ชื่อผู้ติดต่อ หรือ เบอร์โทร" value="${esc(state.custContact)}" data-field="custContact" />
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 2: 03 Classification
+    function renderSecClass() {
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">03</span>
+              <div>
+                <h2 class="card-title">การจำแนกเครื่อง (Classification)</h2>
+                <div class="card-sub">IEC 60601-1 / IEC 62353</div>
+              </div>
+            </div>
+            ${helpBtn('03')}
+          </div>
+          <div class="card-body">
+            ${tipBlock('03', `<strong>วิธีดูง่ายๆ สำหรับมือใหม่:</strong> พลิกดู <strong>ป้ายด้านหลังเครื่องมือแพทย์</strong> แล้วจิ้มสัญลักษณ์ให้ตรงกับภาพด้านล่าง แอปจะเลือกเกณฑ์และข้ามหัวข้อที่ไม่เกี่ยวให้อัตโนมัติครับ`)}
+
+            <div>
+              <label class="field-label">1) ประเภทการป้องกันไฟฟ้า (ดูสัญลักษณ์บนป้ายเครื่อง)</label>
+              <div class="symbol-grid">
+                <button type="button" class="choice-card ${state.protClass === 'Class I' ? 'selected' : ''}" data-set="protClass" data-val="Class I">
+                  ${SVG.classI}
+                  <span class="c-title">Class I</span>
+                  <span class="c-sub">ปลั๊ก 3 ขา มีสายดิน</span>
+                </button>
+                <button type="button" class="choice-card ${state.protClass === 'Class II' ? 'selected' : ''}" data-set="protClass" data-val="Class II">
+                  ${SVG.classII}
+                  <span class="c-title">Class II</span>
+                  <span class="c-sub">สี่เหลี่ยมซ้อน ไม่มีดิน</span>
+                </button>
+                <button type="button" class="choice-card ${state.protClass === 'IP' ? 'selected' : ''}" data-set="protClass" data-val="IP">
+                  ${SVG.classIP}
+                  <span class="c-title">IP</span>
+                  <span class="c-sub">แบตเตอรี่ภายใน</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">2) ลักษณะสายไฟ (Mains)</label>
+              <div class="pill-group">
+                <button type="button" class="opt-pill ${state.mainsType === 'DPS' ? 'selected' : ''}" data-set="mainsType" data-val="DPS">DPS สายถอดได้</button>
+                <button type="button" class="opt-pill ${state.mainsType === 'NPS' ? 'selected' : ''}" data-set="mainsType" data-val="NPS">NPS สายติดเครื่อง</button>
+                <button type="button" class="opt-pill ${state.mainsType === 'PIE' ? 'selected' : ''}" data-set="mainsType" data-val="PIE">PIE ติดถาวร</button>
+              </div>
+            </div>
+
+            <div class="toggle-row ${state.useMso ? 'active' : ''}" data-toggle="useMso">
+              <div class="toggle-row-text">
+                <strong>ใช้ MSO / UPS (ปลั๊กพ่วงหลายเต้า / เครื่องสำรองไฟ)</strong>
+                <span>ถ้าเสียบผ่านปลั๊กพ่วงหรือ UPS เกณฑ์สายดินจะเป็น 0.4 Ω</span>
+              </div>
+              <div class="toggle-box">${state.useMso ? '✓' : ''}</div>
+            </div>
+
+            <div class="toggle-row ${state.noAp ? 'active' : ''}" data-toggle="noAp">
+              <div class="toggle-row-text">
+                <strong>ไม่มี Applied part</strong>
+                <span>ติ๊กข้อนี้ถ้าเครื่องไม่มีสาย/โพรบที่สัมผัสตัวผู้ป่วย (จะข้ามช่อง AP ในข้อ 08 และ 09)</span>
+              </div>
+              <div class="toggle-box">${state.noAp ? '✓' : ''}</div>
+            </div>
+
+            ${!state.noAp ? `
+              <div>
+                <label class="field-label">3) ชนิด Applied Part <span class="field-hint">(เลือกเฉพาะช่องที่มีสายต่อผู้ป่วย เช่น ECG, SpO2, NIBP)</span></label>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  ${state.aps.map((ap, i) => `
+                    <div class="ap-box">
+                      <div class="ap-head">
+                        <span class="ap-badge">AP ${i + 1}</span>
+                        <input type="text" placeholder="ระบุชื่อ (ไม่บังคับ) เช่น ECG, SpO2, NIBP" value="${esc(ap.name)}" data-ap-name="${i}" />
+                      </div>
+                      <div class="ap-types">
+                        <button type="button" class="ap-type-btn ${ap.type === 'B' ? 'selected' : ''}" data-ap-type="${i}" data-val="B">${SVG.typeB} B</button>
+                        <button type="button" class="ap-type-btn ${ap.type === 'BF' ? 'selected' : ''}" data-ap-type="${i}" data-val="BF">${SVG.typeBF} BF</button>
+                        <button type="button" class="ap-type-btn ${ap.type === 'CF' ? 'selected' : ''}" data-ap-type="${i}" data-val="CF">${SVG.typeCF} CF</button>
+                        <button type="button" class="ap-type-btn ${ap.defib ? 'selected' : ''}" data-ap-defib="${i}">${SVG.defib} Defib-proof</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div>
+              <label class="field-label">4) เครื่องทดสอบ (Analyzer)</label>
+              <div class="grid-3">
+                <div>
+                  <span class="field-hint" style="display:block;margin:0 0 3px;">รุ่นเครื่อง</span>
+                  <input type="text" value="${esc(state.analyzerName)}" data-field="analyzerName" />
+                </div>
+                <div>
+                  <span class="field-hint" style="display:block;margin:0 0 3px;">S/N (เว้นว่างได้)</span>
+                  <input type="text" placeholder="ระบุหรือเขียนมือ" value="${esc(state.analyzerSn)}" data-field="analyzerSn" />
+                </div>
+                <div>
+                  <span class="field-hint" style="display:block;margin:0 0 3px;">Cal. due</span>
+                  <input type="text" placeholder="ดด/ปปปป" value="${esc(state.analyzerDue)}" data-field="analyzerDue" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 3: 04 Mains Voltage
+    function renderSecMains() {
+      const badgeSt = state.mainsStatus === 'Normal Mains' ? 'pass' : (state.mainsStatus ? 'fail' : 'pending');
+      const badgeTxt = state.mainsStatus || 'รอกรอกค่า';
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">04</span>
+              <div>
+                <h2 class="card-title">แรงดันไฟฟ้าแหล่งจ่าย (Mains Voltage)</h2>
+                <div class="card-sub">ตรวจสอบเต้ารับไฟบ้านก่อนทดสอบเครื่อง</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusBadgeHtml(badgeSt, badgeTxt)}
+              ${helpBtn('04')}
+            </div>
+          </div>
+          <div class="card-body">
+            ${tipBlock('04', `<strong>วิธีวัดบน Fluke ESA712:</strong> เสียบปลั๊ก ESA712 เข้าเต้ารับไฟบ้าน → กดปุ่ม <strong>Voltage (V)</strong> → กดไล่ดูค่า 3 คู่ (L-N, L-E, N-E) แล้วกรอกลงช่อง แอปจะวิเคราะห์ให้ทันทีว่าปลั๊กปกติ สลับสาย หรือไม่มีกราวด์`)}
+
+            <div class="grid-3">
+              <div>
+                <label class="field-label">L – N <span class="field-hint">(≈230V)</span></label>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="230" value="${esc(state.vLN)}" data-field="vLN" />
+                  <span class="input-unit">Vac</span>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">L – E <span class="field-hint">(≈230V)</span></label>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="230" value="${esc(state.vLE)}" data-field="vLE" />
+                  <span class="input-unit">Vac</span>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">N – E <span class="field-hint">(≈0V)</span></label>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="0.5" value="${esc(state.vNE)}" data-field="vNE" />
+                  <span class="input-unit">Vac</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">สถานะที่พบ <span class="field-hint">(แอปเลือกให้อัตโนมัติ หรือกดเลือกเองได้)</span></label>
+              <div class="pill-group">
+                <button type="button" class="opt-pill ${state.mainsStatus === 'Normal Mains' ? 'selected' : ''}" data-mains-status="Normal Mains">✓ Normal Mains (ปกติ)</button>
+                <button type="button" class="opt-pill ${state.mainsStatus === 'Reversed Mains' ? 'selected' : ''}" data-mains-status="Reversed Mains">⚠ Reversed Mains (สลับ L/N)</button>
+                <button type="button" class="opt-pill ${state.mainsStatus === 'No Ground' ? 'selected' : ''}" data-mains-status="No Ground">✕ No Ground (ไม่มีสายดิน)</button>
+              </div>
+            </div>
+
+            ${state.mainsStatus && state.mainsStatus !== 'Normal Mains' ? `
+              <div class="tip-box warn">
+                <strong>ข้อควรระวัง:</strong> พบสถานะ <strong>${esc(state.mainsStatus)}</strong> — ควรเปลี่ยนไปเสียบเต้ารับที่มีสายดินและต่อขั้ว L/N ถูกต้องก่อนดำเนินการทดสอบความปลอดภัยทางไฟฟ้า
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 4: 05 Power / Current
+    function renderSecPower() {
+      const res = evalPower();
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">05</span>
+              <div>
+                <h2 class="card-title">กำลังไฟ/กระแสที่ใช้ (Power / Current)</h2>
+                <div class="card-sub">เกณฑ์ ≤ 110% ของพิกัดป้ายเครื่อง</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusBadgeHtml(res.status)}
+              ${helpBtn('05')}
+            </div>
+          </div>
+          <div class="card-body">
+            ${tipBlock('05', `<strong>วิธีวัดบน Fluke ESA712:</strong><br>1) ดูค่าพิกัดกระแส (<strong>A</strong>) บนป้ายด้านหลังเครื่อง (ถ้าป้ายเขียนเป็น Watt ให้เอา Watt ÷ 230)<br>2) เสียบปลั๊กเครื่องมือแพทย์เข้าช่องด้านหน้า ESA712 แล้วเปิดเครื่อง → กดปุ่ม <strong>Current (A)</strong> อ่านค่าที่วัดได้`)}
+
+            <div class="grid-2">
+              <div>
+                <label class="field-label">พิกัดป้ายเครื่อง</label>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="เช่น 0.50" value="${esc(state.ratedA)}" data-field="ratedA" />
+                  <span class="input-unit">A</span>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">ค่าที่วัดได้จริง</label>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="เช่น 0.32" value="${esc(state.measA)}" data-field="measA" />
+                  <span class="input-unit">A</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="meas-row" style="background:var(--surface-soft);">
+              <div class="meas-top">
+                <span class="meas-name">เกณฑ์ผ่าน (+10%)</span>
+                <span class="meas-name" style="color:var(--brand-accent);">${res.limit !== null ? `≤ ${res.limit} A` : '≤ 110% ของพิกัด'}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 5: 06 Protective Earth
+    function renderSecPE() {
+      const noEarth = isNoEarthClass();
+      const res = evalPE();
+      const isNa = noEarth || state.peLimit === 'NA';
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">06</span>
+              <div>
+                <h2 class="card-title">ความต้านทานสายดิน (Protective Earth)</h2>
+                <div class="card-sub">IEC 60601-1 cl. 8.6.4 (เฉพาะ Class I)</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusBadgeHtml(res.status)}
+              ${helpBtn('06')}
+            </div>
+          </div>
+          <div class="card-body">
+            ${noEarth ? `
+              <div class="tip-box na-banner">
+                <strong>ข้ามข้อนี้ได้อัตโนมัติ (N/A):</strong> คุณเลือกประเภทเครื่องเป็น <strong>${esc(state.protClass)}</strong> ในข้อ 03 ซึ่งไม่มีสายดินป้องกัน แอปจะติ๊ก <strong>N/A Class II</strong> ลงใบรายงานให้ครับ
+              </div>
+            ` : `
+              ${tipBlock('06', `<strong>วิธีวัดบน Fluke ESA712:</strong><br>1) เสียบสาย Test Lead สีแดงเข้าขั้วสีแดงบน ESA712 แล้วกด <strong>Zero / Null</strong> ชดเชยความต้านทานสายก่อน<br>2) หนีบปลายสายเข้ากับจุดโลหะ/น็อตกราวด์ที่ตัวเครื่องมือแพทย์ → กดปุ่ม <strong>Ω (Earth Resistance)</strong> อ่านค่าความต้านทาน`)}
+
+              <div>
+                <label class="field-label">เลือกเกณฑ์ที่ใช้ (Limit)</label>
+                <div class="pill-group">
+                  <button type="button" class="opt-pill ${state.peLimit === '0.1' ? 'selected' : ''}" data-set="peLimit" data-val="0.1">0.1 Ω สายไฟถอดได้</button>
+                  <button type="button" class="opt-pill ${state.peLimit === '0.2' ? 'selected' : ''}" data-set="peLimit" data-val="0.2">0.2 Ω ตัวเครื่อง</button>
+                  <button type="button" class="opt-pill ${state.peLimit === '0.4' ? 'selected' : ''}" data-set="peLimit" data-val="0.4">0.4 Ω เครื่อง+MSO</button>
+                  <button type="button" class="opt-pill ${state.peLimit === 'NA' ? 'selected' : ''}" data-set="peLimit" data-val="NA">N/A Class II</button>
+                </div>
+              </div>
+
+              ${!isNa ? `
+                <div class="grid-2 stack-xs">
+                  <div>
+                    <label class="field-label">กระแสทดสอบ</label>
+                    <div class="pill-group">
+                      <button type="button" class="opt-pill ${state.peCurrent === '25 A' ? 'selected' : ''}" data-set="peCurrent" data-val="25 A">25 A</button>
+                      <button type="button" class="opt-pill ${state.peCurrent === '>200 mA' ? 'selected' : ''}" data-set="peCurrent" data-val=">200 mA">&gt;200 mA</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="field-label">ค่าความต้านทานที่วัดได้</label>
+                    <div class="input-unit-wrap">
+                      <input type="text" inputmode="decimal" placeholder="เช่น 0.08" value="${esc(state.peMeas)}" data-field="peMeas" />
+                      <span class="input-unit">Ω</span>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+            `}
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 6: 07 Insulation
+    function renderSecIns() {
+      const overallIns = evalInsAll();
+      const isNaAll = state.insVoltage === 'NA';
+      const noEarth = isNoEarthClass();
+      const apLimit = state.insMainsApLimit || suggestedMainsApInsLimit();
+
+      const rows = [
+        { key: 'insMainsPE', label: 'Mains – PE', lim: 2, na: noEarth, naReason: 'ไม่มีสายดิน' },
+        { key: 'insMainsNE', label: 'Mains – Enclosure (NE)', lim: 7, na: false, naReason: '' },
+        { key: 'insApPE', label: 'Applied part – PE', lim: 70, na: state.noAp || noEarth, naReason: state.noAp ? 'ไม่มี AP' : 'ไม่มีสายดิน' },
+        { key: 'insApNE', label: 'Applied part – Enclosure', lim: 70, na: state.noAp, naReason: 'ไม่มี AP' }
+      ];
+      const stMainsAp = evalInsRow(state.insMainsAp, apLimit, state.noAp);
+
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">07</span>
+              <div>
+                <h2 class="card-title">ความต้านทานฉนวน (Insulation)</h2>
+                <div class="card-sub">ทดสอบเฉพาะกรณีที่คู่มือหรือมาตรฐานกำหนด</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusBadgeHtml(overallIns)}
+              ${helpBtn('07')}
+            </div>
+          </div>
+          <div class="card-body">
+            ${tipBlock('07', `<strong>คำแนะนำสำหรับงานภาคสนาม:</strong> การวัดฉนวนจะจ่ายไฟกระแสตรงสูง (250/500 VDC) หากเป็นงาน PM ประจำปีทั่วไปที่คู่มือไม่ได้ระบุให้วัด สามารถเลือก <strong>"ไม่ได้ทดสอบ (N/A)"</strong> เพื่อข้ามข้อนี้ได้อย่างปลอดภัยครับ`)}
+
+            <div>
+              <label class="field-label">แรงดันทดสอบฉนวน</label>
+              <div class="pill-group">
+                <button type="button" class="opt-pill ${state.insVoltage === 'NA' ? 'selected' : ''}" data-set="insVoltage" data-val="NA">ไม่ได้ทดสอบ (N/A)</button>
+                <button type="button" class="opt-pill ${state.insVoltage === '250 VDC' ? 'selected' : ''}" data-set="insVoltage" data-val="250 VDC">250 VDC</button>
+                <button type="button" class="opt-pill ${state.insVoltage === '500 VDC' ? 'selected' : ''}" data-set="insVoltage" data-val="500 VDC">500 VDC</button>
+              </div>
+            </div>
+
+            ${!isNaAll ? `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${rows.map(r => {
+                  const st = evalInsRow(state[r.key], r.lim, r.na);
+                  return `
+                    <div class="meas-row ${r.na ? 'is-na' : ''}">
+                      <div class="meas-top">
+                        <div>
+                          <div class="meas-name">${r.label}</div>
+                          <div class="meas-limit">เกณฑ์ ≥ ${r.lim} MΩ ${r.na ? `• ข้าม (${r.naReason})` : ''}</div>
+                        </div>
+                        ${statusBadgeHtml(st)}
+                      </div>
+                      ${!r.na ? `
+                        <div class="input-unit-wrap">
+                          <input type="text" inputmode="decimal" placeholder="เช่น >99.9 หรือ 100" value="${esc(state[r.key])}" data-field="${r.key}" />
+                          <span class="input-unit">MΩ</span>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+
+                <div class="meas-row ${state.noAp ? 'is-na' : ''}">
+                  <div class="meas-top">
+                    <div>
+                      <div class="meas-name">Mains – Applied part</div>
+                      <div class="meas-limit">Class I,B ≥2 • Class II,B ≥7 • BF/CF ≥70 MΩ</div>
+                    </div>
+                    ${statusBadgeHtml(stMainsAp)}
+                  </div>
+                  ${!state.noAp ? `
+                    <div class="pill-group">
+                      <button type="button" class="opt-pill ${apLimit === '2' ? 'selected' : ''}" data-set="insMainsApLimit" data-val="2">≥ 2 MΩ</button>
+                      <button type="button" class="opt-pill ${apLimit === '7' ? 'selected' : ''}" data-set="insMainsApLimit" data-val="7">≥ 7 MΩ</button>
+                      <button type="button" class="opt-pill ${apLimit === '70' ? 'selected' : ''}" data-set="insMainsApLimit" data-val="70">≥ 70 MΩ</button>
+                    </div>
+                    <div class="input-unit-wrap">
+                      <input type="text" inputmode="decimal" placeholder="ค่าที่วัดได้ (MΩ)" value="${esc(state.insMainsAp)}" data-field="insMainsAp" />
+                      <span class="input-unit">MΩ</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            ` : `
+              <div class="tip-box na-banner">เลือก <strong>ไม่ได้ทดสอบ (N/A)</strong> แล้ว — สามารถกดข้ามไปข้อ 08 ได้เลยครับ</div>
+            `}
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 7: 08 Leakage Current
+    function renderSecLeak() {
+      const overallLk = evalLeakAll();
+      const noEarth = isNoEarthClass();
+      const stEarth = evalLeakPair(state.lkEarthNC, state.lkEarthSFC, 5000, 10000, noEarth);
+      const stTouch = evalLeakPair(state.lkTouchNC, state.lkTouchSFC, 100, 500, false);
+
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">08</span>
+              <div>
+                <h2 class="card-title">กระแสไฟรั่ว (Leakage Current)</h2>
+                <div class="card-sub">IEC 60601-1 cl. 8.7 • บันทึกเฉพาะค่าสูงสุด (µA)</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusBadgeHtml(overallLk)}
+              ${helpBtn('08')}
+            </div>
+          </div>
+          <div class="card-body">
+            ${tipBlock('08', `<strong>วิธีวัดบน Fluke ESA712 (ไม่ต้องงง!):</strong><br>• กดปุ่ม <strong>µA (Leakage)</strong> แล้วเลือกโหมด Earth / Enclosure (Touch) / Patient<br>• <strong>NC (Normal Condition)</strong> = สภาพปกติ (สลับขั้ว Normal / Reverse ดูค่าที่สูงกว่า)<br>• <strong>SFC (Single Fault)</strong> = กดปุ่มเปิดสวิตช์ตัด Neutral หรือตัด Earth บน ESA712 แล้ว<strong>จดเฉพาะค่าที่มากที่สุด</strong>ลงช่องครับ`)}
+
+            <div class="meas-row ${noEarth ? 'is-na' : ''}">
+              <div class="meas-top">
+                <div>
+                  <div class="meas-name">Earth leakage (ไฟรั่วลงดิน)</div>
+                  <div class="meas-limit">เกณฑ์ NC ≤ 5,000 µA • SFC ≤ 10,000 µA ${noEarth ? '• ข้าม (Class II / IP)' : ''}</div>
+                </div>
+                ${statusBadgeHtml(stEarth)}
+              </div>
+              ${!noEarth ? `
+                <div class="grid-2">
+                  <div class="input-unit-wrap">
+                    <input type="text" inputmode="decimal" placeholder="NC สูงสุด" value="${esc(state.lkEarthNC)}" data-field="lkEarthNC" />
+                    <span class="input-unit">µA</span>
+                  </div>
+                  <div class="input-unit-wrap">
+                    <input type="text" inputmode="decimal" placeholder="SFC สูงสุด" value="${esc(state.lkEarthSFC)}" data-field="lkEarthSFC" />
+                    <span class="input-unit">µA</span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="meas-row">
+              <div class="meas-top">
+                <div>
+                  <div class="meas-name">Touch / Enclosure (ไฟรั่วตัวถัง)</div>
+                  <div class="meas-limit">เกณฑ์ NC ≤ 100 µA • SFC ≤ 500 µA</div>
+                </div>
+                ${statusBadgeHtml(stTouch)}
+              </div>
+              <div class="grid-2">
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="NC สูงสุด" value="${esc(state.lkTouchNC)}" data-field="lkTouchNC" />
+                  <span class="input-unit">µA</span>
+                </div>
+                <div class="input-unit-wrap">
+                  <input type="text" inputmode="decimal" placeholder="SFC สูงสุด" value="${esc(state.lkTouchSFC)}" data-field="lkTouchSFC" />
+                  <span class="input-unit">µA</span>
+                </div>
+              </div>
+            </div>
+
+            ${state.noAp ? `
+              <div class="tip-box na-banner"><strong>Patient leakage (AP 1–3):</strong> ข้ามอัตโนมัติ (ไม่มี Applied part)</div>
+            ` : `
+              ${state.aps.map((ap, i) => {
+                const lim = getApLeakLimits(ap);
+                if (!lim) {
+                  return `
+                    <div class="meas-row is-na">
+                      <div class="meas-top">
+                        <div>
+                          <div class="meas-name">Patient leakage — AP ${i + 1}</div>
+                          <div class="meas-limit">ยังไม่ได้เลือกชนิด B / BF / CF ในข้อ 03</div>
+                        </div>
+                        ${statusBadgeHtml('na')}
+                      </div>
+                    </div>
+                  `;
+                }
+                const stAp = evalLeakPair(state.lkAp[i].nc, state.lkAp[i].sfc, lim.nc, lim.sfc, false);
+                return `
+                  <div class="meas-row">
+                    <div class="meas-top">
+                      <div>
+                        <div class="meas-name">Patient leakage — AP ${i + 1} ${ap.name ? `(${esc(ap.name)})` : ''} • Type ${ap.type}</div>
+                        <div class="meas-limit">เกณฑ์ NC ≤ ${lim.nc} µA • SFC ≤ ${lim.sfc} µA</div>
+                      </div>
+                      ${statusBadgeHtml(stAp)}
+                    </div>
+                    <div class="grid-2">
+                      <div class="input-unit-wrap">
+                        <input type="text" inputmode="decimal" placeholder="NC สูงสุด" value="${esc(state.lkAp[i].nc)}" data-lk-ap="${i}" data-lk-k="nc" />
+                        <span class="input-unit">µA</span>
+                      </div>
+                      <div class="input-unit-wrap">
+                        <input type="text" inputmode="decimal" placeholder="SFC สูงสุด" value="${esc(state.lkAp[i].sfc)}" data-lk-ap="${i}" data-lk-k="sfc" />
+                        <span class="input-unit">µA</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            `}
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 8: 09 MAP
+    function renderSecMap() {
+      const overallMap = evalMapAll();
+      const anyApplicable = [0, 1, 2].some(i => getApMapInfo(i).applicable);
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">09</span>
+              <div>
+                <h2 class="card-title">Mains on Applied Part (MAP)</h2>
+                <div class="card-sub">IEC 60601-1 cl. 8.7.4.7 • เฉพาะ F-type (BF / CF)</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusBadgeHtml(overallMap)}
+              ${helpBtn('09')}
+            </div>
+          </div>
+          <div class="card-body">
+            ${tipBlock('09', `<strong>หลักการง่ายๆ:</strong> หัวข้อนี้ทดสอบเฉพาะ Applied Part ชนิด <strong>BF (≤ 5,000 µA)</strong> และ <strong>CF (≤ 50 µA)</strong> ที่ต่อสายเข้าช่อง Applied Part ด้านบนของ Fluke ESA712 เท่านั้น — หากในข้อ 03 เป็น <strong>Type B</strong> แอปจะขึ้น <strong>N/A</strong> ให้อัตโนมัติครับ`)}
+
+            ${!anyApplicable ? `
+              <div class="tip-box na-banner">
+                <strong>ไม่มีช่องที่ต้องทดสอบ MAP (N/A):</strong> ไม่พบ Applied Part ชนิด BF หรือ CF ในข้อ 03 (Type B ไม่ต้องทดสอบข้อนี้) สามารถกดไปหน้าสรุปผลได้เลยครับ
+              </div>
+            ` : `
+              <div>
+                <label class="field-label">ระดับแรงดันทดสอบ MAP</label>
+                <div class="pill-group">
+                  <button type="button" class="opt-pill ${state.mapLevel === '110% MAP [IEC 60601-1]' ? 'selected' : ''}" data-set="mapLevel" data-val="110% MAP [IEC 60601-1]">110% MAP [IEC 60601-1]</button>
+                  <button type="button" class="opt-pill ${state.mapLevel === '100% MAP [IEC 62353]' ? 'selected' : ''}" data-set="mapLevel" data-val="100% MAP [IEC 62353]">100% MAP [IEC 62353]</button>
+                </div>
+              </div>
+            `}
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${[0, 1, 2].map(i => {
+                const ap = state.aps[i];
+                const info = getApMapInfo(i);
+                const st = evalMapRow(i);
+                return `
+                  <div class="meas-row ${!info.applicable ? 'is-na' : ''}">
+                    <div class="meas-top">
+                      <div>
+                        <div class="meas-name">AP ${i + 1} ${ap.name ? `(${esc(ap.name)})` : ''} ${ap.type ? `• Type ${ap.type}` : ''}</div>
+                        <div class="meas-limit">${info.applicable ? `เกณฑ์สูงสุด ≤ ${info.limit.toLocaleString()} µA` : info.reason}</div>
+                      </div>
+                      ${statusBadgeHtml(st, !info.applicable ? info.reason : undefined)}
+                    </div>
+                    ${info.applicable ? `
+                      <div class="input-unit-wrap">
+                        <input type="text" inputmode="decimal" placeholder="ค่าสูงสุดที่วัดได้ (µA)" value="${esc(state.mapAp[i])}" data-map-ap="${i}" />
+                        <span class="input-unit">µA</span>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Step 9: 10 Summary
+    function renderSecSummary() {
+      const sug = evalOverallSuggestion();
+      const summaryRows = [
+        { lbl: '04 แรงดันไฟบ้าน (Mains Voltage)', st: state.mainsStatus === 'Normal Mains' ? 'pass' : (state.mainsStatus ? 'fail' : 'pending') },
+        { lbl: '05 กำลังไฟ/กระแสไฟฟ้า', st: evalPower().status },
+        { lbl: '06 ความต้านทานสายดิน (PE)', st: evalPE().status },
+        { lbl: '07 ความต้านทานฉนวน (Insulation)', st: evalInsAll() },
+        { lbl: '08 กระแสไฟรั่ว (Leakage Current)', st: evalLeakAll() },
+        { lbl: '09 Mains on Applied Part (MAP)', st: evalMapAll() }
+      ];
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="sec-num">10</span>
+              <div>
+                <h2 class="card-title">สรุปผลการทดสอบ (Summary)</h2>
+                <div class="card-sub">ตรวจสอบผลรวมและลงชื่อ (เว้นว่างไว้เซ็นด้วยปากกาได้)</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="summary-list">
+              ${summaryRows.map(r => `
+                <div class="summary-item">
+                  <span>${r.lbl}</span>
+                  ${statusBadgeHtml(r.st)}
+                </div>
+              `).join('')}
+            </div>
+
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <label class="field-label" style="margin:0;">ผลโดยรวม (Overall)</label>
+                ${sug ? `<button type="button" class="icon-btn" id="btnApplySug" style="padding:4px 9px;font-size:12px;">✨ ใช้ผลอัตโนมัติ (${sug})</button>` : ''}
+              </div>
+              <div class="pill-group">
+                <button type="button" class="opt-pill ${state.overall === 'PASS' ? 'selected' : ''}" data-set="overall" data-val="PASS">✓ PASS (ผ่าน)</button>
+                <button type="button" class="opt-pill ${state.overall === 'FAIL' ? 'selected' : ''}" data-set="overall" data-val="FAIL">✕ FAIL (ไม่ผ่าน)</button>
+              </div>
+            </div>
+
+            <div class="toggle-row ${state.tagDoNotUse ? 'active' : ''}" data-toggle="tagDoNotUse">
+              <div class="toggle-row-text">
+                <strong>ติดป้าย / ห้ามใช้</strong>
+                <span>ติ๊กเมื่อเครื่องไม่ผ่านเกณฑ์ความปลอดภัยทางไฟฟ้า</span>
+              </div>
+              <div class="toggle-box">${state.tagDoNotUse ? '✓' : ''}</div>
+            </div>
+
+            <div>
+              <label class="field-label">หมายเหตุ (Remarks)</label>
+              <textarea rows="2" placeholder="ระบุหมายเหตุเพิ่มเติม (หรือเว้นว่างไว้เขียนด้วยปากกา)" data-field="remarks">${esc(state.remarks)}</textarea>
+            </div>
+
+            <div>
+              <label class="field-label">ผู้ลงนาม <span class="field-hint">(ไม่บังคับ — เว้นว่างไว้เซ็นชื่อด้วยปากกาหลังพิมพ์ได้)</span></label>
+              <div class="grid-2 stack-xs" style="margin-bottom:8px;">
+                <input type="text" placeholder="ผู้ทดสอบ (Tested by)" value="${esc(state.testedBy)}" data-field="testedBy" />
+                <input type="date" value="${esc(state.testedDate)}" data-field="testedDate" />
+              </div>
+              <div class="grid-2 stack-xs" style="margin-bottom:8px;">
+                <input type="text" placeholder="ผู้ตรวจสอบ (Checked by)" value="${esc(state.checkedBy)}" data-field="checkedBy" />
+                <input type="date" value="${esc(state.checkedDate)}" data-field="checkedDate" />
+              </div>
+              <div class="grid-2 stack-xs">
+                <input type="text" placeholder="ผู้อนุมัติ (Approved by)" value="${esc(state.approvedBy)}" data-field="approvedBy" />
+                <input type="date" value="${esc(state.approvedDate)}" data-field="approvedDate" />
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    const SECTION_RENDERERS = [
+      renderSecGeneral, renderSecClass, renderSecMains, renderSecPower,
+      renderSecPE, renderSecIns, renderSecLeak, renderSecMap, renderSecSummary
+    ];
+
+    function renderApp() {
+      document.getElementById('modeWizard').classList.toggle('active', state.mode === 'wizard');
+      document.getElementById('modeQuick').classList.toggle('active', state.mode === 'quick');
+
+      const stepperWrap = document.getElementById('stepperWrap');
+      stepperWrap.style.display = state.mode === 'wizard' ? 'block' : 'none';
+      if (state.mode === 'wizard') {
+        document.getElementById('stepper').innerHTML = STEPS.map((s, idx) => `
+          <button type="button" class="step-pill ${state.step === idx ? 'active' : ''}" data-step="${idx}">
+            <span class="step-dot ${s.dot()}"></span>
+            <span>${s.short}</span>
+          </button>
+        `).join('');
+      }
+
+      const appContent = document.getElementById('appContent');
+      if (state.mode === 'wizard') {
+        appContent.innerHTML = SECTION_RENDERERS[state.step]() + `
+          <div class="wizard-nav">
+            <button type="button" class="nav-btn" id="btnPrev" ${state.step === 0 ? 'disabled' : ''}>← ย้อนกลับ</button>
+            <button type="button" class="nav-btn primary" id="btnNext" ${state.step === STEPS.length - 1 ? 'disabled' : ''}>ถัดไป →</button>
+          </div>
+        `;
+      } else {
+        appContent.innerHTML = SECTION_RENDERERS.map(fn => fn()).join('');
+      }
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      document.querySelectorAll('[data-step]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.step = parseInt(el.dataset.step, 10);
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      const prev = document.getElementById('btnPrev');
+      const next = document.getElementById('btnNext');
+      if (prev) prev.addEventListener('click', () => {
+        if (state.step > 0) { state.step--; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      });
+      if (next) next.addEventListener('click', () => {
+        if (state.step < STEPS.length - 1) { state.step++; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      });
+
+      document.querySelectorAll('[data-help]').forEach(el => {
+        el.addEventListener('click', () => {
+          const k = el.dataset.help;
+          state.openHelps[k] = !state.openHelps[k];
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('[data-set]').forEach(el => {
+        el.addEventListener('click', () => {
+          const k = el.dataset.set;
+          const v = el.dataset.val;
+          state[k] = state[k] === v ? '' : v;
+
+          if (k === 'protClass') {
+            if (state.protClass === 'Class II' || state.protClass === 'IP') state.peLimit = 'NA';
+            else if (state.protClass === 'Class I') state.peLimit = state.useMso ? '0.4' : '0.2';
+          }
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('[data-toggle]').forEach(el => {
+        el.addEventListener('click', () => {
+          const k = el.dataset.toggle;
+          state[k] = !state[k];
+          if (k === 'useMso' && state.protClass === 'Class I') {
+            state.peLimit = state.useMso ? '0.4' : '0.2';
+          }
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('[data-ap-type]').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = parseInt(el.dataset.apType, 10);
+          const v = el.dataset.val;
+          state.aps[idx].type = state.aps[idx].type === v ? '' : v;
+          renderApp();
+        });
+      });
+      document.querySelectorAll('[data-ap-defib]').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = parseInt(el.dataset.apDefib, 10);
+          state.aps[idx].defib = !state.aps[idx].defib;
+          renderApp();
+        });
+      });
+      document.querySelectorAll('[data-ap-name]').forEach(el => {
+        el.addEventListener('input', () => {
+          const idx = parseInt(el.dataset.apName, 10);
+          state.aps[idx].name = el.value;
+        });
+      });
+
+      document.querySelectorAll('[data-mains-status]').forEach(el => {
+        el.addEventListener('click', () => {
+          const v = el.dataset.mainsStatus;
+          state.mainsStatus = state.mainsStatus === v ? '' : v;
+          state.mainsManual = !!state.mainsStatus;
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('[data-field]').forEach(el => {
+        el.addEventListener('input', () => {
+          const k = el.dataset.field;
+          state[k] = el.value;
+          if (k === 'vLN' || k === 'vLE' || k === 'vNE') {
+            const detected = detectMainsStatus();
+            if (detected && !state.mainsManual) state.mainsStatus = detected;
+          }
+          refreshLiveBadges(el);
+        });
+        el.addEventListener('change', () => {
+          const k = el.dataset.field;
+          if (k === 'vLN' || k === 'vLE' || k === 'vNE') {
+            const detected = detectMainsStatus();
+            if (detected) {
+              state.mainsStatus = detected;
+              state.mainsManual = false;
+            }
+          }
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('[data-lk-ap]').forEach(el => {
+        el.addEventListener('input', () => {
+          const i = parseInt(el.dataset.lkAp, 10);
+          state.lkAp[i][el.dataset.lkK] = el.value;
+          refreshLiveBadges(el);
+        });
+        el.addEventListener('change', () => renderApp());
+      });
+
+      document.querySelectorAll('[data-map-ap]').forEach(el => {
+        el.addEventListener('input', () => {
+          const i = parseInt(el.dataset.mapAp, 10);
+          state.mapAp[i] = el.value;
+          refreshLiveBadges(el);
+        });
+        el.addEventListener('change', () => renderApp());
+      });
+
+      const sugBtn = document.getElementById('btnApplySug');
+      if (sugBtn) {
+        sugBtn.addEventListener('click', () => {
+          const s = evalOverallSuggestion();
+          if (s) {
+            state.overall = s;
+            state.tagDoNotUse = s === 'FAIL';
+            renderApp();
+          }
+        });
+      }
+    }
+
+    function refreshLiveBadges(inputEl) {
+      const card = inputEl.closest('.card');
+      if (!card) return;
+      const numEl = card.querySelector('.sec-num');
+      if (!numEl) return;
+      const sec = numEl.textContent.trim();
+      const headBadge = card.querySelector('.card-head .badge');
+      if (sec === '04' && headBadge) {
+        const st = state.mainsStatus === 'Normal Mains' ? 'pass' : (state.mainsStatus ? 'fail' : 'pending');
+        headBadge.outerHTML = statusBadgeHtml(st, state.mainsStatus || 'รอกรอกค่า');
+      } else if (sec === '05') {
+        const res = evalPower();
+        if (headBadge) headBadge.outerHTML = statusBadgeHtml(res.status);
+        const limLabel = card.querySelector('.meas-row .meas-name:last-child');
+        if (limLabel) limLabel.textContent = res.limit !== null ? `≤ ${res.limit} A` : '≤ 110% ของพิกัด';
+      } else if (sec === '06' && headBadge) {
+        headBadge.outerHTML = statusBadgeHtml(evalPE().status);
+      } else if (sec === '07' && headBadge) {
+        headBadge.outerHTML = statusBadgeHtml(evalInsAll());
+      } else if (sec === '08' && headBadge) {
+        headBadge.outerHTML = statusBadgeHtml(evalLeakAll());
+      } else if (sec === '09' && headBadge) {
+        headBadge.outerHTML = statusBadgeHtml(evalMapAll());
+      }
+    }
+
+    // ==================== 2-PAGE STANDALONE ELECTRICAL SAFETY CERTIFICATE ====================
+    function chk(checked, label) {
+      return `<span class="m-chk-item"><span class="m-chk-box ${checked ? 'on' : ''}">${checked ? WHITE_TICK_SVG : ''}</span><span>${label}</span></span>`;
+    }
+
+    function pfBoxes(status, blank) {
+      if (blank) {
+        return `<div class="m-chk-list" style="justify-content:center;gap:8px;">${chk(false, 'PASS')}${chk(false, 'FAIL')}</div>`;
+      }
+      if (status === 'na') return `<span class="c-na">N/A</span>`;
+      return `<div class="m-chk-list" style="justify-content:center;gap:8px;">${chk(status === 'pass', 'PASS')}${chk(status === 'fail', 'FAIL')}</div>`;
+    }
+
+    function docHeaderHtml(pageTop) {
+      return `
+        <div class="doc-top-bar"></div>
+        <div class="doc-header">
+          <img class="doc-logo" src="${LOGO_DATA_URI}" alt="BWM" />
+          <div class="doc-title-wrap">
+            <div class="doc-title-th">ใบรายงานการทดสอบความปลอดภัยทางไฟฟ้า</div>
+            <div class="doc-title-en">Medical Equipment Electrical Safety Test Report &nbsp;•&nbsp; IEC 60601-1</div>
+            <div class="doc-addr">25/31 หมู่ 12 ต.บึงคำพร้อย อ.ลำลูกกา จ.ปทุมธานี 12150 &nbsp;•&nbsp; โทร. 02-152-7310 / 084-142-4140 &nbsp;•&nbsp; Beworldmedical@gmail.com</div>
+          </div>
+          <div class="doc-badge">
+            <span class="b-top">${pageTop}</span>
+            <span class="b-main">Electrical Safety</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCertPage1(blank) {
+      const s = blank ? createEmptyState() : state;
+      const noEarth = !blank && (s.protClass === 'Class II' || s.protClass === 'IP');
+      const rPow = blank ? { status: 'pending', limit: null } : evalPower();
+      const rPE = blank ? { status: 'pending', limit: null } : evalPE();
+
+      function showVal(v, isNaRow) {
+        if (blank) return '';
+        if (isNaRow) return '<span class="c-na">N/A</span>';
+        return v ? `<span class="c-fill">${esc(v)}</span>` : '';
+      }
+
+      return `
+        ${docHeaderHtml('หน้า 1 / 2 • FRONT')}
+
+        <!-- Metadata Strip -->
+        <div class="meta-card">
+          <div class="write-row">
+            <span class="write-lbl">วันที่สอบเทียบ</span>
+            <span class="write-val">${!blank && s.calDate ? formatDateTH(s.calDate, '') : ''}</span>
+          </div>
+          <div class="write-row">
+            <span class="write-lbl">ผู้ดำเนินการ</span>
+            <span class="write-val">${!blank ? esc(s.operator) : ''}</span>
+          </div>
+          <div class="write-row">
+            <span class="write-lbl">Job No.</span>
+            <span class="write-val">${!blank ? esc(s.jobNo) : ''}</span>
+          </div>
+        </div>
+
+        <!-- 01 Instrument Information -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">01</span>
+              <span class="ecard-title">ข้อมูลเครื่องมือ</span>
+            </div>
+            <span class="ecard-en">Instrument Information</span>
+          </div>
+          <div class="two-col-pad">
+            <div class="col-left">
+              <div class="write-row"><span class="write-lbl" style="width:66px;">ชื่อเครื่อง</span><span class="write-val">${!blank ? esc(s.instName) : ''}</span></div>
+              <div class="write-row"><span class="write-lbl" style="width:66px;">ยี่ห้อ</span><span class="write-val">${!blank ? esc(s.instBrand) : ''}</span></div>
+              <div class="write-row"><span class="write-lbl" style="width:66px;">รุ่น (Model)</span><span class="write-val">${!blank ? esc(s.instModel) : ''}</span></div>
+              <div class="env-split">
+                <div class="write-row"><span class="write-lbl">อุณหภูมิ (°C)</span><span class="write-val">${!blank ? esc(s.tempC) : ''}</span></div>
+                <div class="write-row"><span class="write-lbl">ความชื้น (%RH)</span><span class="write-val">${!blank ? esc(s.humidityRH) : ''}</span></div>
+              </div>
+            </div>
+            <div class="col-right">
+              <div class="write-row"><span class="write-lbl" style="width:64px;">Serial No.</span><span class="write-val">${!blank ? esc(s.serialNo) : ''}</span></div>
+              <div class="write-row"><span class="write-lbl" style="width:64px;">Tag No.</span><span class="write-val">${!blank ? esc(s.tagNo) : ''}</span></div>
+              <div class="write-row" style="align-items:center;padding-top:4px;">
+                <span class="write-lbl" style="width:64px;">ลักษณะงาน</span>
+                <div class="m-chk-list" style="gap:9px;">
+                  ${chk(!blank && s.jobType === 'PM', 'PM')}
+                  ${chk(!blank && s.jobType === 'ก่อนซ่อม', 'ก่อนซ่อม')}
+                  ${chk(!blank && s.jobType === 'หลังซ่อม', 'หลังซ่อม')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 Customer Information -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">02</span>
+              <span class="ecard-title">ข้อมูลลูกค้า</span>
+            </div>
+            <span class="ecard-en">Customer Information</span>
+          </div>
+          <div class="single-pad">
+            <div class="write-row"><span class="write-lbl" style="width:94px;">โรงพยาบาล / บริษัท</span><span class="write-val">${!blank ? esc(s.custName) : ''}</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+              <div class="write-row"><span class="write-lbl" style="width:64px;">หน่วยงาน</span><span class="write-val">${!blank ? esc(s.custDept) : ''}</span></div>
+              <div class="write-row"><span class="write-lbl" style="width:74px;">ผู้ติดต่อ / โทร</span><span class="write-val">${!blank ? esc(s.custContact) : ''}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 Classification -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">03</span>
+              <span class="ecard-title">การจำแนกเครื่อง</span>
+              <span class="ecard-en">Classification</span>
+            </div>
+            <span class="ecard-en">IEC 60601-1 / IEC 62353</span>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:18%"/><col style="width:36%"/><col style="width:24%"/><col style="width:22%"/>
+            </colgroup>
+            <tbody>
+              <tr>
+                <td class="c-lbl">ประเภทการป้องกัน</td>
+                <td colspan="2">
+                  <div class="m-chk-list">
+                    ${chk(!blank && s.protClass === 'Class I', 'Class I')}
+                    ${chk(!blank && s.protClass === 'Class II', 'Class II')}
+                    ${chk(!blank && s.protClass === 'IP', 'IP (แบตเตอรี่ภายใน)')}
+                  </div>
+                </td>
+                <td>${chk(!blank && s.noAp, 'ไม่มี Applied part')}</td>
+              </tr>
+              <tr>
+                <td class="c-lbl">การต่อไฟ Mains</td>
+                <td colspan="2">
+                  <div class="m-chk-list">
+                    ${chk(!blank && s.mainsType === 'DPS', 'DPS สายถอดได้')}
+                    ${chk(!blank && s.mainsType === 'NPS', 'NPS สายติดเครื่อง')}
+                    ${chk(!blank && s.mainsType === 'PIE', 'PIE ติดถาวร')}
+                  </div>
+                </td>
+                <td>${chk(!blank && s.useMso, 'ใช้ MSO / UPS')}</td>
+              </tr>
+              ${[0, 1, 2].map(i => `
+                <tr>
+                  <td class="c-lbl">Applied part ${i + 1}</td>
+                  <td>${!blank && !s.noAp && s.aps[i].name ? `<span class="c-fill">${esc(s.aps[i].name)}</span>` : ''}</td>
+                  <td>
+                    <div class="m-chk-list" style="gap:9px;">
+                      ${chk(!blank && !s.noAp && s.aps[i].type === 'B', 'B')}
+                      ${chk(!blank && !s.noAp && s.aps[i].type === 'BF', 'BF')}
+                      ${chk(!blank && !s.noAp && s.aps[i].type === 'CF', 'CF')}
+                    </div>
+                  </td>
+                  <td>${chk(!blank && !s.noAp && s.aps[i].defib, 'Defib-proof')}</td>
+                </tr>
+              `).join('')}
+              <tr style="background:#f8fafc;">
+                <td class="c-lbl">เครื่องทดสอบ Analyzer</td>
+                <td class="c-center"><strong>${esc(blank ? 'Fluke ESA712' : (s.analyzerName || 'Fluke ESA712'))}</strong></td>
+                <td><span class="c-muted">S/N:</span> ${!blank && s.analyzerSn ? `<span class="c-fill">${esc(s.analyzerSn)}</span>` : ''}</td>
+                <td><span class="c-muted">Cal. due:</span> ${!blank && s.analyzerDue ? `<span class="c-fill">${esc(s.analyzerDue)}</span>` : ''}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 04 Mains Voltage -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">04</span>
+              <span class="ecard-title">แรงดันไฟฟ้าแหล่งจ่าย</span>
+              <span class="ecard-en">Mains Voltage</span>
+            </div>
+            <span class="ecard-en">บันทึกค่า แล้วเลือกสถานะที่พบ</span>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:27%"/><col style="width:19%"/><col style="width:18%"/><col style="width:18%"/><col style="width:18%"/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>จุดวัด Test point</th>
+                <th>ค่าที่วัด (Vac)</th>
+                <th>ถ้า Normal</th>
+                <th>ถ้า Reversed</th>
+                <th>ถ้า No Ground</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-lbl">Line (Live) to Neutral</td>
+                <td class="c-center">${showVal(s.vLN, false)}</td>
+                <td class="c-center c-muted">≈ 230 Vac</td>
+                <td class="c-center c-muted">≈ 230 Vac</td>
+                <td class="c-center c-muted">≈ 230 Vac</td>
+              </tr>
+              <tr>
+                <td class="c-lbl">Line (Live) to Earth</td>
+                <td class="c-center">${showVal(s.vLE, false)}</td>
+                <td class="c-center c-muted">≈ 230 Vac</td>
+                <td class="c-center c-muted">≈ 0 Vac</td>
+                <td class="c-center c-muted">≠ 0 / 230 Vac</td>
+              </tr>
+              <tr>
+                <td class="c-lbl">Neutral to Earth</td>
+                <td class="c-center">${showVal(s.vNE, false)}</td>
+                <td class="c-center c-muted">≈ 0 Vac</td>
+                <td class="c-center c-muted">≈ 230 Vac</td>
+                <td class="c-center c-muted">≠ 0 / 230 Vac</td>
+              </tr>
+              <tr style="background:#f8fafc;">
+                <td class="c-lbl">สถานะที่พบ</td>
+                <td colspan="4">
+                  <div class="m-chk-list" style="gap:18px;">
+                    ${chk(!blank && s.mainsStatus === 'Normal Mains', 'Normal Mains')}
+                    ${chk(!blank && s.mainsStatus === 'Reversed Mains', 'Reversed Mains')}
+                    ${chk(!blank && s.mainsStatus === 'No Ground', 'No Ground')}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 05 Power / Current -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">05</span>
+              <span class="ecard-title">กำลังไฟ/กระแสที่ใช้</span>
+              <span class="ecard-en">Power / Current</span>
+            </div>
+            <span class="ecard-en">เกณฑ์ ≤ 110% ของพิกัด</span>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:22%"/><col style="width:19%"/><col style="width:19%"/><col style="width:19%"/><col style="width:21%"/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>รายการ</th>
+                <th>พิกัดป้ายเครื่อง</th>
+                <th>เกณฑ์ (+10%)</th>
+                <th>ค่าที่วัดได้</th>
+                <th>ผล</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-lbl">กระแสไฟฟ้า (A)</td>
+                <td class="c-center">${showVal(s.ratedA, false)}</td>
+                <td class="c-center">${!blank && rPow.limit !== null ? `<span class="c-fill">≤ ${rPow.limit} A</span>` : '<span class="c-muted">≤ 110%</span>'}</td>
+                <td class="c-center">${showVal(s.measA, false)}</td>
+                <td class="c-center">${pfBoxes(rPow.status, blank)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 06 Protective Earth -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">06</span>
+              <span class="ecard-title">ความต้านทานสายดิน</span>
+              <span class="ecard-en">Protective Earth – Class I</span>
+            </div>
+            <span class="ecard-en">IEC 60601-1 cl. 8.6.4</span>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:19%"/><col style="width:23%"/><col style="width:15%"/><col style="width:22%"/><col style="width:21%"/>
+            </colgroup>
+            <tbody>
+              <tr>
+                <td class="c-lbl">เกณฑ์ที่ใช้ Limit</td>
+                <td colspan="4">
+                  <div class="m-chk-list" style="gap:11px;">
+                    ${chk(!blank && !noEarth && s.peLimit === '0.1', '0.1 Ω สายไฟถอดได้')}
+                    ${chk(!blank && !noEarth && s.peLimit === '0.2', '0.2 Ω ตัวเครื่อง')}
+                    ${chk(!blank && !noEarth && s.peLimit === '0.4', '0.4 Ω เครื่อง+MSO')}
+                    ${chk(!blank && (noEarth || s.peLimit === 'NA'), 'N/A Class II')}
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="c-lbl">ค่าที่วัดได้ (Ω)</td>
+                <td class="c-center">${showVal(s.peMeas, noEarth || s.peLimit === 'NA')}</td>
+                <td class="c-lbl c-center">กระแสทดสอบ</td>
+                <td class="c-center">
+                  <div class="m-chk-list" style="justify-content:center;gap:10px;">
+                    ${chk(!blank && !noEarth && s.peCurrent === '25 A', '25 A')}
+                    ${chk(!blank && !noEarth && s.peCurrent === '>200 mA', '>200 mA')}
+                  </div>
+                </td>
+                <td class="c-center">${pfBoxes(rPE.status, blank)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="doc-footer">
+          <span>อ้างอิงมาตรฐาน <strong>IEC 60601-1 / IEC 62353</strong> &nbsp;•&nbsp; Beworld Medical</span>
+          <span>หน้า <strong>1 / 2</strong></span>
+        </div>
+      `;
+    }
+
+    function buildCertPage2(blank) {
+      const s = blank ? createEmptyState() : state;
+      const noEarth = !blank && (s.protClass === 'Class II' || s.protClass === 'IP');
+      const insNaAll = !blank && s.insVoltage === 'NA';
+      const apInsLim = blank ? '' : (s.insMainsApLimit || suggestedMainsApInsLimit());
+
+      function showVal(v, isNaRow) {
+        if (blank) return '';
+        if (isNaRow) return '<span class="c-na">N/A</span>';
+        return v ? `<span class="c-fill">${esc(v)}</span>` : '';
+      }
+
+      return `
+        ${docHeaderHtml('หน้า 2 / 2 • BACK')}
+
+        <!-- Compact Context Reference Strip on Page 2 -->
+        <div class="meta-card" style="grid-template-columns:1.3fr 1fr 0.8fr;padding:4px 11px;">
+          <div class="write-row" style="min-height:4.8mm;">
+            <span class="write-lbl">เครื่องมือ</span>
+            <span class="write-val" style="min-height:4mm;">${!blank ? esc([s.instName, s.instBrand, s.instModel].filter(Boolean).join(' ')) : ''}</span>
+          </div>
+          <div class="write-row" style="min-height:4.8mm;">
+            <span class="write-lbl">Serial No.</span>
+            <span class="write-val" style="min-height:4mm;">${!blank ? esc(s.serialNo) : ''}</span>
+          </div>
+          <div class="write-row" style="min-height:4.8mm;">
+            <span class="write-lbl">Job No.</span>
+            <span class="write-val" style="min-height:4mm;">${!blank ? esc(s.jobNo) : ''}</span>
+          </div>
+        </div>
+
+        <!-- 07 Insulation -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">07</span>
+              <span class="ecard-title">ความต้านทานฉนวน</span>
+              <span class="ecard-en">Insulation (ถ้ากำหนด)</span>
+            </div>
+            <span class="ecard-en">Mains–AP: Class I,B ≥2 • II,B ≥7 • F ≥70</span>
+          </div>
+          <div class="strip-bar">
+            <span class="strip-lbl">แรงดันทดสอบ</span>
+            <div class="m-chk-list" style="gap:18px;">
+              ${chk(!blank && s.insVoltage === '250 VDC', '250 VDC')}
+              ${chk(!blank && s.insVoltage === '500 VDC', '500 VDC')}
+              ${chk(!blank && s.insVoltage === 'NA', 'ไม่ได้ทดสอบ (N/A)')}
+            </div>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:30%"/><col style="width:23%"/><col style="width:26%"/><col style="width:21%"/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>จุดวัด Test point</th>
+                <th>ค่าที่วัด (MΩ)</th>
+                <th>เกณฑ์ Limit (≥)</th>
+                <th>ผล</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-lbl">Mains – PE</td>
+                <td class="c-center">${showVal(s.insMainsPE, insNaAll || noEarth)}</td>
+                <td class="c-center c-muted">2 MΩ</td>
+                <td class="c-center">${pfBoxes(evalInsRow(s.insMainsPE, 2, insNaAll || noEarth), blank)}</td>
+              </tr>
+              <tr>
+                <td class="c-lbl">Mains – Enclosure (NE)</td>
+                <td class="c-center">${showVal(s.insMainsNE, insNaAll)}</td>
+                <td class="c-center c-muted">7 MΩ</td>
+                <td class="c-center">${pfBoxes(evalInsRow(s.insMainsNE, 7, insNaAll), blank)}</td>
+              </tr>
+              <tr>
+                <td class="c-lbl">Applied part – PE</td>
+                <td class="c-center">${showVal(s.insApPE, insNaAll || s.noAp || noEarth)}</td>
+                <td class="c-center c-muted">70 MΩ</td>
+                <td class="c-center">${pfBoxes(evalInsRow(s.insApPE, 70, insNaAll || s.noAp || noEarth), blank)}</td>
+              </tr>
+              <tr>
+                <td class="c-lbl">Applied part – Enclosure</td>
+                <td class="c-center">${showVal(s.insApNE, insNaAll || s.noAp)}</td>
+                <td class="c-center c-muted">70 MΩ</td>
+                <td class="c-center">${pfBoxes(evalInsRow(s.insApNE, 70, insNaAll || s.noAp), blank)}</td>
+              </tr>
+              <tr>
+                <td class="c-lbl">Mains – Applied part</td>
+                <td class="c-center">${showVal(s.insMainsAp, insNaAll || s.noAp)}</td>
+                <td class="c-center">
+                  <div class="m-chk-list" style="justify-content:center;gap:10px;">
+                    ${chk(!blank && !insNaAll && !s.noAp && apInsLim === '2', '2')}
+                    ${chk(!blank && !insNaAll && !s.noAp && apInsLim === '7', '7')}
+                    ${chk(!blank && !insNaAll && !s.noAp && apInsLim === '70', '70')}
+                  </div>
+                </td>
+                <td class="c-center">${pfBoxes(evalInsRow(s.insMainsAp, apInsLim, insNaAll || s.noAp), blank)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 08 Leakage Current -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">08</span>
+              <span class="ecard-title">กระแสไฟรั่ว</span>
+              <span class="ecard-en" style="text-transform:none;">Leakage Current (µA) – บันทึกเฉพาะค่าสูงสุด</span>
+            </div>
+            <span class="ecard-en">IEC 60601-1 cl. 8.7</span>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:18%"/><col style="width:11%"/>
+              <col style="width:11%"/><col style="width:11%"/>
+              <col style="width:14%"/><col style="width:14%"/>
+              <col style="width:21%"/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2" rowspan="2">รายการวัด Measurement</th>
+                <th colspan="2">เกณฑ์ Limit</th>
+                <th colspan="2">ค่าสูงสุดที่วัดได้ Max</th>
+                <th rowspan="2">ผล</th>
+              </tr>
+              <tr>
+                <th>NC</th><th>SFC</th><th>NC</th><th>SFC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="2" class="c-lbl">Earth leakage (ลงดิน)</td>
+                <td class="c-center c-muted">5,000</td>
+                <td class="c-center c-muted">10,000</td>
+                <td class="c-center">${showVal(s.lkEarthNC, noEarth)}</td>
+                <td class="c-center">${showVal(s.lkEarthSFC, noEarth)}</td>
+                <td class="c-center">${pfBoxes(evalLeakPair(s.lkEarthNC, s.lkEarthSFC, 5000, 10000, noEarth), blank)}</td>
+              </tr>
+              <tr>
+                <td colspan="2" class="c-lbl">Touch (Enclosure)</td>
+                <td class="c-center c-muted">100</td>
+                <td class="c-center c-muted">500</td>
+                <td class="c-center">${showVal(s.lkTouchNC, false)}</td>
+                <td class="c-center">${showVal(s.lkTouchSFC, false)}</td>
+                <td class="c-center">${pfBoxes(evalLeakPair(s.lkTouchNC, s.lkTouchSFC, 100, 500, false), blank)}</td>
+              </tr>
+              ${[0, 1, 2].map(i => {
+                const ap = s.aps[i];
+                const lim = blank ? null : getApLeakLimits(ap);
+                const isRowNa = !blank && !lim;
+                const st = blank ? 'pending' : (lim ? evalLeakPair(s.lkAp[i].nc, s.lkAp[i].sfc, lim.nc, lim.sfc, false) : 'na');
+                return `
+                  <tr>
+                    ${i === 0 ? `<td rowspan="3" class="c-lbl c-center">Patient<br/>leakage</td>` : ''}
+                    <td class="c-center c-lbl">AP ${i + 1}</td>
+                    <td class="c-center c-muted">${blank ? '100 / 10' : (lim ? lim.nc : '—')}</td>
+                    <td class="c-center c-muted">${blank ? '500 / 50' : (lim ? lim.sfc : '—')}</td>
+                    <td class="c-center">${showVal(s.lkAp[i].nc, isRowNa)}</td>
+                    <td class="c-center">${showVal(s.lkAp[i].sfc, isRowNa)}</td>
+                    <td class="c-center">${pfBoxes(st, blank)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+          <div class="note-bar">
+            ทดสอบครบทุกเงื่อนไข (Normal/Reverse × ปกติ, ตัด Neutral, ตัดสายดิน) บันทึกเฉพาะค่าสูงสุด • NC = เงื่อนไขปกติ • SFC = ตัด Neutral/สายดิน • เกณฑ์ Patient leakage = B,BF / CF (ใช้ชนิดจากข้อ 03)
+          </div>
+        </div>
+
+        <!-- 09 MAP -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">09</span>
+              <span class="ecard-title">Mains on Applied Part (MAP) – F-type</span>
+              <span class="ecard-en" style="text-transform:none;">(บันทึกเฉพาะค่าสูงสุด)</span>
+            </div>
+            <span class="ecard-en">IEC 60601-1 cl. 8.7.4.7</span>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:27%"/><col style="width:20%"/><col style="width:32%"/><col style="width:21%"/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Applied part</th>
+                <th>เกณฑ์ BF / CF</th>
+                <th>ค่าสูงสุดที่วัดได้ Max (µA)</th>
+                <th>ผล</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${[0, 1, 2].map(i => {
+                const info = blank ? { applicable: true, limit: null, reason: '' } : getApMapInfo(i);
+                const st = blank ? 'pending' : evalMapRow(i);
+                const limText = blank
+                  ? '5000 / 50'
+                  : (info.applicable ? info.limit.toLocaleString() : info.reason);
+                return `
+                  <tr>
+                    <td class="c-lbl">AP ${i + 1} ${!blank && !s.noAp && s.aps[i].name ? `<span class="c-muted">(${esc(s.aps[i].name)})</span>` : ''}</td>
+                    <td class="c-center ${!blank && !info.applicable ? 'c-na' : 'c-muted'}">${limText}</td>
+                    <td class="c-center">${showVal(s.mapAp[i], !blank && !info.applicable)}</td>
+                    <td class="c-center">${pfBoxes(st, blank)}</td>
+                  </tr>
+                `;
+              }).join('')}
+              <tr style="background:#f8fafc;">
+                <td class="c-lbl">ระดับแรงดันทดสอบ</td>
+                <td colspan="3">
+                  <div class="m-chk-list" style="gap:18px;">
+                    ${chk(!blank && s.mapLevel === '110% MAP [IEC 60601-1]', '110% MAP [IEC 60601-1]')}
+                    ${chk(!blank && s.mapLevel === '100% MAP [IEC 62353]', '100% MAP [IEC 62353]')}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 10 Summary -->
+        <div class="ecard">
+          <div class="ecard-head">
+            <div class="ecard-head-left">
+              <span class="ecard-pill">10</span>
+              <span class="ecard-title">สรุปผลการทดสอบ</span>
+            </div>
+            <span class="ecard-en">Summary &amp; Verdict</span>
+          </div>
+          <table class="etable">
+            <colgroup>
+              <col style="width:20%"/><col style="width:54%"/><col style="width:26%"/>
+            </colgroup>
+            <tbody>
+              <tr>
+                <td class="c-lbl">ผลโดยรวม Overall</td>
+                <td>
+                  <div class="m-chk-list" style="gap:18px;">
+                    ${chk(!blank && s.overall === 'PASS', 'PASS (ผ่าน)')}
+                    ${chk(!blank && s.overall === 'FAIL', 'FAIL (ไม่ผ่าน)')}
+                  </div>
+                </td>
+                <td>${chk(!blank && s.tagDoNotUse, 'ติดป้าย / ห้ามใช้')}</td>
+              </tr>
+              <tr>
+                <td class="c-lbl" style="height:13mm;vertical-align:top;padding-top:5px;">หมายเหตุ Remarks</td>
+                <td colspan="2" style="vertical-align:top;padding-top:5px;">${!blank && s.remarks ? `<span class="c-fill">${esc(s.remarks)}</span>` : ''}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3 Spacious Executive Signature Cards -->
+        <div class="sig-row">
+          <div class="sig-card">
+            <div class="sig-card-top">Tested By</div>
+            <div class="sig-line">${!blank && s.testedBy ? esc(s.testedBy) : ''}</div>
+            <div class="sig-role">ผู้ทดสอบ</div>
+            <div class="sig-date">วันที่ &nbsp;${blank ? '____ / ____ / ____' : formatDateTH(s.testedDate)}</div>
+          </div>
+          <div class="sig-card">
+            <div class="sig-card-top">Checked By</div>
+            <div class="sig-line">${!blank && s.checkedBy ? esc(s.checkedBy) : ''}</div>
+            <div class="sig-role">ผู้ตรวจสอบ</div>
+            <div class="sig-date">วันที่ &nbsp;${blank ? '____ / ____ / ____' : formatDateTH(s.checkedDate)}</div>
+          </div>
+          <div class="sig-card">
+            <div class="sig-card-top">Approved By</div>
+            <div class="sig-line">${!blank && s.approvedBy ? esc(s.approvedBy) : ''}</div>
+            <div class="sig-role">ผู้อนุมัติ</div>
+            <div class="sig-date">วันที่ &nbsp;${blank ? '____ / ____ / ____' : formatDateTH(s.approvedDate)}</div>
+          </div>
+        </div>
+
+        <div class="doc-footer">
+          <span>อ้างอิงมาตรฐาน <strong>IEC 60601-1 / IEC 62353</strong> &nbsp;•&nbsp; Beworld Medical</span>
+          <span>หน้า <strong>2 / 2</strong></span>
+        </div>
+      `;
+    }
+
+    function applyThemeClasses() {
+      const p1 = document.getElementById('sheet-p1');
+      const p2 = document.getElementById('sheet-p2');
+      p1.classList.toggle('theme-minimal', docTheme === 'minimal');
+      p2.classList.toggle('theme-minimal', docTheme === 'minimal');
+    }
+
+    function renderPrintSheets(isBlankMode) {
+      applyThemeClasses();
+      document.getElementById('sheet-p1').innerHTML = buildCertPage1(isBlankMode);
+      document.getElementById('sheet-p2').innerHTML = buildCertPage2(isBlankMode);
+    }
+
+    // ==================== PREVIEW MODAL ====================
+    function renderPreviewModal() {
+      const container = document.getElementById('previewContainer');
+      const stage = document.getElementById('previewStage');
+      const themeCls = docTheme === 'minimal' ? 'theme-minimal' : '';
+      const isBlank = activePreviewFill === 'blank';
+      const inner = activePreviewPage === 'p1' ? buildCertPage1(isBlank) : buildCertPage2(isBlank);
+
+      container.innerHTML = `<section class="a4-sheet ${themeCls}">${inner}</section>`;
+
+      const availW = Math.max(300, stage.clientWidth - 20);
+      const scale = Math.min(1, availW / 794);
+      container.style.transform = `scale(${scale})`;
+      container.style.height = `${Math.round(1123 * scale)}px`;
+    }
+
+    // ==================== TOP-LEVEL CONTROLS ====================
+    document.getElementById('modeWizard').addEventListener('click', () => {
+      state.mode = 'wizard';
+      renderApp();
+    });
+    document.getElementById('modeQuick').addEventListener('click', () => {
+      state.mode = 'quick';
+      renderApp();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('ต้องการล้างข้อมูลที่กรอกทั้งหมดใช่ไหมครับ?')) {
+        const curMode = state.mode;
+        state = createEmptyState();
+        state.mode = curMode;
+        renderApp();
+      }
+    });
+
+    document.getElementById('btnPreview').addEventListener('click', () => {
+      const modal = document.getElementById('previewModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      renderPreviewModal();
+    });
+
+    document.getElementById('btnClosePreview').addEventListener('click', () => {
+      const modal = document.getElementById('previewModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    });
+
+    document.querySelectorAll('[data-ptab]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activePreviewPage = tab.dataset.ptab;
+        document.querySelectorAll('[data-ptab]').forEach(t => t.classList.toggle('active', t === tab));
+        renderPreviewModal();
+      });
+    });
+
+    document.querySelectorAll('[data-pfill]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePreviewFill = btn.dataset.pfill;
+        document.querySelectorAll('[data-pfill]').forEach(b => b.classList.toggle('active', b === btn));
+        renderPreviewModal();
+      });
+    });
+
+    document.querySelectorAll('[data-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        docTheme = btn.dataset.theme;
+        document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b === btn));
+        applyThemeClasses();
+        renderPreviewModal();
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('previewModal').classList.contains('open')) {
+        renderPreviewModal();
+      }
+    });
+
+    document.getElementById('btnPrintBlank').addEventListener('click', () => {
+      renderPrintSheets(true);
+      window.print();
+    });
+
+    document.getElementById('btnPrintFilled').addEventListener('click', () => {
+      renderPrintSheets(false);
+      window.print();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('theme') === 'minimal') docTheme = 'minimal';
+    renderPrintSheets(params.get('print') === 'blank');
+
+    renderApp();
+  </script>
+</body>
+</html>
