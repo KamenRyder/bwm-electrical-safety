@@ -1452,6 +1452,7 @@
                   <button type="button" class="opt-pill ${state.jobType === 'PM' ? 'selected' : ''}" data-set="jobType" data-val="PM">PM</button>
                   <button type="button" class="opt-pill ${state.jobType === 'ก่อนซ่อม' ? 'selected' : ''}" data-set="jobType" data-val="ก่อนซ่อม">ก่อนซ่อม</button>
                   <button type="button" class="opt-pill ${state.jobType === 'หลังซ่อม' ? 'selected' : ''}" data-set="jobType" data-val="หลังซ่อม">หลังซ่อม</button>
+                  <button type="button" class="opt-pill ${state.jobType === 'เครื่องใหม่' ? 'selected' : ''}" data-set="jobType" data-val="เครื่องใหม่">เครื่องใหม่</button>
                 </div>
               </div>
             </div>
@@ -2407,11 +2408,12 @@
               <div class="write-row"><span class="write-lbl" style="width:64px;">Serial No.</span><span class="write-val">${!blank ? esc(s.serialNo) : ''}</span></div>
               <div class="write-row"><span class="write-lbl" style="width:64px;">Tag No.</span><span class="write-val">${!blank ? esc(s.tagNo) : ''}</span></div>
               <div class="write-row" style="align-items:center;padding-top:4px;">
-                <span class="write-lbl" style="width:64px;">ลักษณะงาน</span>
-                <div class="m-chk-list" style="gap:9px;">
+                <span class="write-lbl" style="width:58px;">ลักษณะงาน</span>
+                <div class="m-chk-list" style="gap:3px 7px;">
                   ${chk(!blank && s.jobType === 'PM', 'PM')}
                   ${chk(!blank && s.jobType === 'ก่อนซ่อม', 'ก่อนซ่อม')}
                   ${chk(!blank && s.jobType === 'หลังซ่อม', 'หลังซ่อม')}
+                  ${chk(!blank && s.jobType === 'เครื่องใหม่', 'เครื่องใหม่')}
                 </div>
               </div>
             </div>
